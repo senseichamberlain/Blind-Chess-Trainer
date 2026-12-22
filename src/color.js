@@ -45,7 +45,7 @@ export function initColor({ $, store, setBoard }) {
 
   function renderStats() {
     const avg = run.times.length ? (run.times.reduce((a, b) => a + b, 0) / run.times.length / 1000).toFixed(1) + 's' : '–';
-    $('#coRight').textContent = `${run.right}/${run.total}`;
+    $("#coRight").textContent = run.right;
     $('#coStreak').textContent = run.streak;
     $('#coBest').textContent = stats.best;
     $('#coAvg').textContent = avg;
