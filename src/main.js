@@ -160,7 +160,8 @@ async function openPuzzle(p) {
   const myId = ++openSeq;
   selectedId = p[0];
   const sol = p[2].split(' ');
-  pz = { p, sol, step: 1, solved: false, revealed: false, mistakes: 0, usedBoard: !!shown.puzzles, loading: true, fallback: false };
+  const opening = current ? (p[6] >= 0 ? `${current.name}: ${current.variations[p[6]].name}` : current.name) : '';
+  pz = { p, sol, opening, step: 1, solved: false, revealed: false, mistakes: 0, usedBoard: !!shown.puzzles, loading: true, fallback: false };
   renderList();
   $('#pzNotation').innerHTML = '<p class="muted">Loading the game moves from Lichess…</p>';
   setStatus('');
@@ -269,7 +270,7 @@ function renderNotation(flash = false) {
   const moves = document.createElement('div');
   moves.className = 'moves';
   const head = document.createElement('h3');
-  head.textContent = pz.fallback ? 'Puzzle position (game moves unavailable)' : `Puzzle ${pz.p[0]} · rated ${pz.p[3]}`;
+  head.textContent = `${pz.opening} · Rating ${pz.p[3]}` + (pz.fallback ? ' · game moves unavailable' : '');
   const moveBtn = (n, forceNo) => {
     const frag = document.createDocumentFragment();
     const [, side, , , , full] = n.parent.fen.split(' ');
