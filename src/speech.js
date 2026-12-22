@@ -93,8 +93,8 @@ export function stop() {
 export function autoChoice() { return edgeAva() ? 'edge' : azureDown ? 'browser' : 'azure'; }
 
 /** Read text aloud with the chosen voice; falls back so something is always heard. */
-// Voices read a lone "A" as the word "a" ("uh three"), and "Ay" as "eye"; "Ae" comes out as the letter.
-const forSpeech = t => t.replace(/\bA(?= (one|two|three|four|five|six|seven|eight)\b)/g, 'Ae');
+// Voices read a lone "A" as the word "a" ("uh three"), and "Ay" as "eye"; "Ey" comes out as the letter.
+const forSpeech = t => t.replace(/\bA(?= (one|two|three|four|five|six|seven|eight)\b)/g, 'Ey');
 
 export async function speak(text) {
   if (!text || localStorage.getItem('bct.volume') === 'false') { stop(); return; }
