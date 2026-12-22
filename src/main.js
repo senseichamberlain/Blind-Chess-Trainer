@@ -485,7 +485,9 @@ $('#pzSpeak').addEventListener('click', () => {
   if (!canSpeak()) { setStatus('This browser cannot read moves aloud.', 'bad'); return; }
   const target = pz.cur.san ? pz.cur : pz.cur.children[0];
   if (!target) return;
-  speak(sanToWords(target.san));
+  // Reaching the puzzle position: tell the solver whose move it is.
+  const atPuzzle = target === pz.live && !pz.solved && !pz.revealed;
+  speak(sanToWords(target.san) + (atPuzzle ? `. Find the best move for ${pz.solverColor === 'white' ? 'White' : 'Black'}.` : ''));
   const next = target.children[0] || target;
   if (next !== pz.cur) goTo(next);
 });
