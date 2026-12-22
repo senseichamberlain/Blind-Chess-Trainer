@@ -1,0 +1,34 @@
+name: Import Lichess puzzles
+
+# Runs on the 3rd of every month, and any time from the Actions tab (Run workflow).
+on:
+  schedule:
+    - cron: '17 9 3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Download and filter the puzzle database
+        run: |
+          set -o pipefail
+          curl -sSfL https://database.lichess.org/lichess_db_puzzle.csv.zst | zstd -dc | node scripts/build-puzzles.mjs
+      - name: Commit the updated puzzle library
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data
+          if git diff --cached --quiet; then
+            echo "No changes to the puzzle library."
+          else
+            git commit -m "Update opening puzzles from the Lichess database"
+            git push
+          fi

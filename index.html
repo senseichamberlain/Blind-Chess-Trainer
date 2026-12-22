@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blind Chess Trainer</title>
+<meta name="description" content="Train blindfold chess: Lichess opening puzzles filtered by opening, length and difficulty, play against Stockfish at any Elo, and drill square colors.">
+<meta name="theme-color" content="#E6E2DC">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>
+  // Pick the layout before first paint: saved choice, else the screen's shape.
+  try {
+    var saved = localStorage.getItem('bct.layout');
+    document.documentElement.dataset.layout = saved || (innerWidth > innerHeight ? 'desktop' : 'mobile');
+  } catch (e) { document.documentElement.dataset.layout = innerWidth > innerHeight ? 'desktop' : 'mobile'; }
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Blind Chess Trainer</div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" id="tab-puzzles" aria-controls="panel-puzzles" aria-selected="true">Puzzles</button>
+    <button role="tab" id="tab-play" aria-controls="panel-play" aria-selected="false">Play</button>
+    <button role="tab" id="tab-color" aria-controls="panel-color" aria-selected="false">Color</button>
+  </nav>
+  <button class="layout-toggle" id="layoutToggle" type="button" aria-label="Switch layout">
+    <svg class="ic-desktop" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+    <svg class="ic-mobile" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>
+    <span id="layoutLabel">Desktop</span>
+  </button>
+</header>
+
+<main>
+  <!-- PUZZLES -->
+  <section class="panel" id="panel-puzzles" role="tabpanel" aria-labelledby="tab-puzzles">
+    <div class="board-col">
+      <div class="board-wrap" data-board="puzzles" hidden><div class="board"></div></div>
+      <p class="board-off" data-boardoff="puzzles">Board hidden. Turn on <b>Show board</b> to see the position.</p>
+    </div>
+    <div class="side-col">
+      <div class="nav-row">
+        <button type="button" class="btn" disabled title="Arrives in Phase 2">‹ Previous</button>
+        <button type="button" class="btn" disabled title="Arrives in Phase 2">Last move</button>
+        <button type="button" class="btn" disabled title="Arrives in Phase 2">Next ›</button>
+      </div>
+      <label class="switch"><input type="checkbox" data-show="puzzles"><span></span>Show board</label>
+
+      <div class="card" id="noData" hidden>
+        <h2>Puzzle library not imported yet</h2>
+        <p>On GitHub, open this repo's <b>Actions</b> tab, choose <b>Import Lichess puzzles</b>, then click <b>Run workflow</b>. It takes a few minutes; Vercel redeploys with the puzzles when it finishes.</p>
+      </div>
+
+      <form class="card filters" id="filters" hidden>
+        <h2>Find puzzles</h2>
+        <label class="field">Opening
+          <input type="search" id="openingSearch" placeholder="Search openings" autocomplete="off">
+          <select id="opening" size="6" aria-label="Opening"></select>
+        </label>
+        <label class="field">Variation
+          <select id="variation"><option value="all">All variations</option></select>
+        </label>
+        <fieldset class="field">
+          <legend>Moves to visualize <span class="val" id="visVal"></span></legend>
+          <div class="range2">
+            <input type="range" id="visMin" min="1" max="20" value="1" aria-label="Fewest moves before the puzzle">
+            <input type="range" id="visMax" min="1" max="20" value="20" aria-label="Most moves before the puzzle">
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend>Solution length</legend>
+          <div class="chips" id="lenChips">
+            <label><input type="checkbox" value="1" checked><span>1 move</span></label>
+            <label><input type="checkbox" value="2" checked><span>2</span></label>
+            <label><input type="checkbox" value="3" checked><span>3</span></label>
+            <label><input type="checkbox" value="4" checked><span>4+</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend>Difficulty <span class="val" id="ratVal"></span></legend>
+          <div class="chips presets">
+            <button type="button" data-preset="400-1199">Easy</button>
+            <button type="button" data-preset="1200-1799">Medium</button>
+            <button type="button" data-preset="1800-3200">Hard</button>
+            <button type="button" data-preset="400-3200">Any</button>
+          </div>
+          <div class="range2">
+            <input type="range" id="ratMin" min="400" max="3200" step="50" value="400" aria-label="Lowest rating">
+            <input type="range" id="ratMax" min="400" max="3200" step="50" value="3200" aria-label="Highest rating">
+          </div>
+        </fieldset>
+      </form>
+
+      <div class="card" id="results" hidden>
+        <div class="results-head"><h2 id="matchCount">0 puzzles</h2><span class="muted" id="dataNote"></span></div>
+        <ol class="list" id="list"></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section class="panel" id="panel-play" role="tabpanel" aria-labelledby="tab-play" hidden>
+    <div class="board-col">
+      <div class="board-wrap" data-board="play" hidden><div class="board"></div></div>
+      <p class="board-off" data-boardoff="play">Board hidden. Turn on <b>Show board</b> to see the game.</p>
+    </div>
+    <div class="side-col">
+      <div class="last-move" aria-live="polite"><span class="lm-label">Computer's move</span><span class="lm-san">–</span></div>
+      <label class="switch"><input type="checkbox" data-show="play"><span></span>Show board</label>
+      <div class="card"><h2>Play vs computer</h2><p>Stockfish at the Elo you choose arrives in Phase 3. The computer's latest move will show in the banner above, in large type, and stay there until you move.</p></div>
+    </div>
+  </section>
+
+  <!-- COLOR -->
+  <section class="panel" id="panel-color" role="tabpanel" aria-labelledby="tab-color" hidden>
+    <div class="board-col">
+      <div class="board-wrap" data-board="color" hidden><div class="board"></div></div>
+      <p class="board-off" data-boardoff="color">Board hidden. Turn on <b>Show board</b> to check your answers.</p>
+    </div>
+    <div class="side-col">
+      <label class="switch"><input type="checkbox" data-show="color"><span></span>Show board</label>
+      <div class="card"><h2>Square colors</h2><p>Name the color of a random square, Black or White. Arrives in Phase 4.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">Puzzles from the <a href="https://database.lichess.org/#puzzles" target="_blank" rel="noopener">Lichess puzzle database</a> (CC0). Board by <a href="https://github.com/lichess-org/chessground" target="_blank" rel="noopener">chessground</a>.</footer>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
