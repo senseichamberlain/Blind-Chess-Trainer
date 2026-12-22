@@ -203,7 +203,7 @@ function goTo(node, { flash = false } = {}) {
 }
 
 // Every move, from the board or the input grid, comes through here.
-function playMove(uci) {
+function playMove(uci, { fromGrid = false } = {}) {
   if (!pz || pz.loading) return false;
   const cur = pz.cur;
   const g = new Chess(cur.fen);
@@ -215,6 +215,7 @@ function playMove(uci) {
     if (uciOf(m) === pz.sol[pz.step] || (lastStep && g.isCheckmate())) {
       const n = addChild(cur, m, 'main');
       pz.live = n; pz.step++;
+      if (fromGrid) flashPick('ok');
       goTo(n);
       if (pz.step >= pz.sol.length) { finishPuzzle(true); return true; }
       setStatus('Correct. Keep going…', 'ok');
@@ -229,10 +230,11 @@ function playMove(uci) {
     }
     pz.mistakes++;
     setStatus(`${m.san} isn't the move. Try again.`, 'bad');
-    shakeGrid();
-    goTo(cur); // snap the board back
+    if (fromGrid) flashPick('bad'); else goTo(cur); // grid: red flash then clear; board: snap back
     return false;
   }
+  // The grid only answers the puzzle: no sidelines from the buttons.
+  if (fromGrid) { flashPick('bad'); return false; }
   // Free move: extends the main line once the puzzle is done, otherwise a sideline.
   const kind = cur.children.length === 0 && onMain(cur) && (pz.solved || pz.revealed) ? 'main' : 'side';
   goTo(addChild(cur, m, kind));
@@ -244,8 +246,9 @@ function finishPuzzle(solved) {
   const done = store.get('done', {});
   if (!done[pz.p[0]]) done[pz.p[0]] = { at: Date.now(), mistakes: pz.mistakes, hints: pz.hints || 0, board: pz.usedBoard, revealed: !solved };
   store.set('done', done);
-  setStatus(solved ? (pz.mistakes ? `Solved, with ${pz.mistakes} wrong tr${pz.mistakes === 1 ? 'y' : 'ies'}.` : 'Solved!') : 'Solution shown.', solved ? 'ok' : '');
+  setStatus(solved ? '' : 'Solution shown.');
   renderNotation();
+  if (solved) celebrate();
   renderList();
   updateNextBtn();
   updateEval();
@@ -392,17 +395,37 @@ function syncGrid() {
     : 'Choose a piece, a letter and a number';
 }
 function clearPick() { pick.piece = pick.file = pick.rank = null; syncGrid(); $('#pzChoice').hidden = true; }
-function shakeGrid() { const g = $('#pzGrid'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); }
+// Lights the chosen buttons green (right) or red (wrong), then clears the choice.
+function flashPick(kind) {
+  const btns = ['piece', 'file', 'rank'].map(c => pick[c] && $(`#pzGrid [data-col="${c}"] [data-val="${pick[c]}"]`)).filter(Boolean);
+  clearPick();
+  btns.forEach(b => { b.classList.remove('flash-ok', 'flash-bad'); void b.offsetWidth; b.classList.add(`flash-${kind}`); });
+  setTimeout(() => btns.forEach(b => b.classList.remove(`flash-${kind}`)), 700);
+}
+// Solved: a checkmark draws itself over the notation and the grid lights up green.
+function celebrate() {
+  const grid = $('#pzGrid');
+  grid.classList.remove('solved'); void grid.offsetWidth; grid.classList.add('solved');
+  setTimeout(() => grid.classList.remove('solved'), 1600);
+  const col = $('#pzNotation').parentElement, note = $('#pzNotation');
+  col.querySelector('.solved-check')?.remove();
+  const o = document.createElement('div');
+  o.className = 'solved-check'; o.setAttribute('role', 'img'); o.setAttribute('aria-label', 'Solved');
+  o.style.top = note.offsetTop + 'px'; o.style.height = note.offsetHeight + 'px';
+  o.innerHTML = '<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>';
+  col.append(o);
+  setTimeout(() => o.remove(), 1900);
+}
 
 function tryGridMove() {
   if (!pick.piece || !pick.file || !pick.rank || !pz || pz.loading) return;
   const to = pick.file + pick.rank;
   const options = new Chess(pz.cur.fen).moves({ verbose: true }).filter(m => m.piece === pick.piece && m.to === to);
-  if (!options.length) { setStatus(`No ${pieceName(pick.piece).toLowerCase()} can move to ${to}.`, 'bad'); shakeGrid(); clearPick(); return; }
+  if (!options.length) { setStatus(`No ${pieceName(pick.piece).toLowerCase()} can move to ${to}.`, 'bad'); flashPick('bad'); return; }
   const froms = [...new Set(options.map(m => m.from))];
   if (froms.length > 1) return askFrom(options);
   if (options.length > 1) return askPromotion(options);
-  playMove(uciOf(options[0]));
+  playMove(uciOf(options[0]), { fromGrid: true });
 }
 function choice(labelText, buttons) {
   const box = $('#pzChoice');
@@ -418,11 +441,11 @@ function askFrom(options) {
   const froms = [...new Set(options.map(m => m.from))];
   choice(`Which ${pieceName(options[0].piece).toLowerCase()}?`, froms.map(f => [`from ${f}`, () => {
     const opts = options.filter(m => m.from === f);
-    opts.length > 1 ? askPromotion(opts) : playMove(uciOf(opts[0]));
+    opts.length > 1 ? askPromotion(opts) : playMove(uciOf(opts[0]), { fromGrid: true });
   }]));
 }
 function askPromotion(options) {
-  choice('Promote to:', ['q', 'r', 'b', 'n'].map(pc => [pieceName(pc), () => playMove(uciOf(options.find(o => o.promotion === pc)))]));
+  choice('Promote to:', ['q', 'r', 'b', 'n'].map(pc => [pieceName(pc), () => playMove(uciOf(options.find(o => o.promotion === pc)), { fromGrid: true })]));
 }
 $('#pzClear').addEventListener('click', clearPick);
 $('#pzReveal').addEventListener('click', revealSolution);
@@ -431,8 +454,9 @@ $('#pzReveal').addEventListener('click', revealSolution);
 function nextPuzzle() {
   const done = store.get('done', {});
   const all = currentMatches();
-  const i = all.findIndex(p => p[0] === selectedId);
-  const next = all.slice(i + 1).find(p => !done[p[0]] && p[0] !== selectedId) || all.find(p => !done[p[0]] && p[0] !== selectedId);
+  // Random pick from the unsolved puzzles that match the filters (never the one open now).
+  const pool = all.filter(p => !done[p[0]] && p[0] !== selectedId);
+  const next = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
   if (next) openPuzzle(next); else setStatus('No more unsolved puzzles with these filters.');
 }
 $('#pzNextPuzzle').addEventListener('click', nextPuzzle);
