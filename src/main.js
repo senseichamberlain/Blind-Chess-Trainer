@@ -116,7 +116,6 @@ const toMove = s => ({ from: s.slice(0, 2), to: s.slice(2, 4), promotion: s[4] }
    (an earlier position, the other side, after solving) become sidelines.
    ====================================================================== */
 let nodeSeq = 0, openSeq = 0, selectedId = null;
-const visited = []; let visitPos = -1;
 const mkNode = (parent, move, fen, kind) => ({ id: ++nodeSeq, parent, children: [], san: move?.san, uci: move ? uciOf(move) : null, fen, kind });
 
 function addChild(parent, move, kind) {
@@ -157,10 +156,9 @@ async function premoves(p) {
   throw new Error('Moves did not match the puzzle');
 }
 
-async function openPuzzle(p, { remember = true } = {}) {
+async function openPuzzle(p) {
   const myId = ++openSeq;
   selectedId = p[0];
-  if (remember) { visited.splice(visitPos + 1); visited.push(p[0]); visitPos = visited.length - 1; }
   const sol = p[2].split(' ');
   pz = { p, sol, step: 1, solved: false, revealed: false, mistakes: 0, usedBoard: !!shown.puzzles, loading: true, fallback: false };
   renderList();
@@ -413,27 +411,7 @@ function askPromotion(options) {
 $('#pzClear').addEventListener('click', clearPick);
 $('#pzReveal').addEventListener('click', revealSolution);
 
-/* ---------- Previous / Last move / Next ---------- */
-$('#pzLast').addEventListener('click', () => {
-  if (!pz || pz.loading || !pz.cur.parent) return;
-  const n = pz.cur;
-  setBoard('puzzles', { fen: n.parent.fen, lastMove: undefined });
-  setTimeout(() => goTo(n, { flash: true }), 250);
-});
-$('#pzNext').addEventListener('click', () => {
-  const todo = currentMatches().filter(p => !isDone(p[0]) && p[0] !== selectedId);
-  if (!todo.length) return;
-  const all = currentMatches();
-  const i = all.findIndex(p => p[0] === selectedId);
-  const next = all.slice(i + 1).find(p => !isDone(p[0])) || todo[0];
-  openPuzzle(next);
-});
-$('#pzPrev').addEventListener('click', () => {
-  if (visitPos <= 0) return;
-  visitPos--;
-  const p = findPuzzle(visited[visitPos]);
-  if (p) openPuzzle(p, { remember: false });
-});
+/* ---------- Keyboard: arrow keys step through the moves ---------- */
 addEventListener('keydown', e => {
   if (activeTab !== 'puzzles' || !pz || pz.loading || e.target.closest('input,select,textarea')) return;
   if (e.key === 'ArrowLeft' && pz.cur.parent) { e.preventDefault(); goTo(pz.cur.parent); }
@@ -479,8 +457,6 @@ const cache = new Map();
 const saved = store.get('filters', {});
 const movesBefore = p => Math.ceil(p[5] / 2);
 const solutionLen = p => Math.ceil((p[2].split(' ').length - 1) / 2);
-const isDone = id => !!store.get('done', {})[id];
-const findPuzzle = id => { for (const o of cache.values()) { const p = o.puzzles.find(x => x[0] === id); if (p) return p; } return null; };
 
 async function loadIndex() {
   try {

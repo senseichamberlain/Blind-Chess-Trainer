@@ -36,11 +36,6 @@
   <!-- PUZZLES -->
   <section class="panel" id="panel-puzzles" role="tabpanel" aria-labelledby="tab-puzzles">
     <label class="switch top-switch"><input type="checkbox" data-show="puzzles"><span></span>Show board</label>
-    <div class="nav-row">
-      <button type="button" class="btn" id="pzPrev">‹ Previous</button>
-      <button type="button" class="btn" id="pzLast">Last move</button>
-      <button type="button" class="btn" id="pzNext">Next ›</button>
-    </div>
     <div class="stage" id="pzStage">
       <div class="board-wrap has-eval" data-board="puzzles" hidden><div class="evalbar" id="evalBar" title="Evaluation"><div class="fill"></div><span class="lbl"></span></div><div class="board"></div></div>
       <div class="notation" id="pzNotation" aria-live="polite"><p class="muted">Pick a puzzle from the list to start.</p></div>
@@ -120,6 +115,11 @@
     </div>
     <div class="side-col">
       <label class="switch"><input type="checkbox" data-show="play"><span></span>Show board</label>
+      <div class="nav-row">
+        <button type="button" class="btn" id="playPrev" disabled title="Arrives in Phase 3">‹ Previous</button>
+        <button type="button" class="btn" id="playLast" disabled title="Arrives in Phase 3">Last move</button>
+        <button type="button" class="btn" id="playNext" disabled title="Arrives in Phase 3">Next ›</button>
+      </div>
       <div class="last-move" aria-live="polite"><span class="lm-label">Computer's move</span><span class="lm-san">–</span></div>
       <div class="card"><h2>Play vs computer</h2><p>Stockfish at the Elo you choose arrives in Phase 3. The computer's latest move will show in the banner above, in large type, and stay there until you move.</p></div>
     </div>
