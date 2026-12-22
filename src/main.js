@@ -1,6 +1,8 @@
 import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
-import { sanToWords, speak, canSpeak } from './speech.js';
+import { sanToWords, speak, canSpeak, getVoiceSettings, setVoiceSettings, browserVoices, onVoicesChanged, autoChoice } from './speech.js';
+import { parseMove, parseColor, canListen, listen, stopListening, isListening } from './voice.js';
+import { initColor } from './color.js';
 import { Engine, winShare, evalLabel } from './engine.js';
 import { initPlay } from './play.js';
 import 'chessground/assets/chessground.base.css';
@@ -25,6 +27,7 @@ const shown = {};
 let pz = null;                       // the open puzzle
 let engine = null, evalTimer = 0;    // Stockfish worker, started on first use
 let play = null;                     // Play vs computer (src/play.js)
+let color = null;                    // Color drill (src/color.js)
 
 /* ---------- Layout toggle (top right) ---------- */
 const root = document.documentElement;
@@ -643,7 +646,77 @@ $('#lenChips').addEventListener('change', renderList);
 $$('[data-preset]').forEach(b => b.addEventListener('click', () => { const [lo, hi] = b.dataset.preset.split('-'); F.ratMin.value = lo; F.ratMax.value = hi; renderList(); }));
 $('#filters').addEventListener('submit', e => e.preventDefault());
 
+color = initColor({ $, store, setBoard });
+addEventListener('keydown', e => { if (activeTab === 'color' && !e.target.closest('input,select,textarea,dialog') && !e.ctrlKey && !e.metaKey && !e.altKey) color.key(e); });
 play = initPlay({ $, $$, store, setBoard, legalDests, isActive: () => activeTab === 'play' });
 buildGrid();
 showTab(store.get('tab', 'puzzles'));
 loadIndex();
+
+/* ======================================================================
+   Voice input (microphone): one shared mic, answering on whichever tab is open
+   ====================================================================== */
+const micBtns = ['#pzMic', '#plMic', '#coMic'].map(s => $(s));
+function syncMic(on, err) {
+  micBtns.forEach(b => b.setAttribute('aria-pressed', String(on)));
+  if (err) (activeTab === 'play' ? play.say(err) : activeTab === 'puzzles' ? setStatus(err, 'bad') : ($('#coFeedback').textContent = err));
+}
+function onHeard(alts) {
+  if (activeTab === 'color') {
+    const c = alts.map(parseColor).find(Boolean);
+    if (c) color.answer(c); else { $('#coFeedback').textContent = `Heard “${alts[0]}”. Say “white” or “black”.`; $('#coFeedback').className = 'status bad'; }
+    return;
+  }
+  const parsed = alts.map(parseMove).find(Boolean);
+  if (activeTab === 'play') { if (!play.voice(parsed)) play.say(`Heard “${alts[0]}”. Try “knight f6” or “e4”.`); return; }
+  if (!pz || pz.loading) return;
+  if (!parsed) { setStatus(`Heard “${alts[0]}”. Try “knight f6” or “e4”.`, 'bad'); return; }
+  if (parsed.castle) Object.assign(parsed, { piece: 'k', file: parsed.castle === 'k' ? 'g' : 'c', rank: colorOf(pz.cur.fen) === 'white' ? '1' : '8' });
+  for (const c of ['piece', 'file', 'rank']) if (parsed[c]) pick[c] = parsed[c];
+  syncGrid(); tryGridMove();
+}
+if (canListen()) {
+  micBtns.forEach(b => {
+    b.hidden = false;
+    b.addEventListener('click', () => (isListening() ? stopListening() : listen(onHeard, syncMic)));
+  });
+}
+
+/* ======================================================================
+   Voice settings (header button): which voice reads moves, and how fast
+   ====================================================================== */
+const dlg = $('#voiceDlg');
+function fillVoices() {
+  const s = getVoiceSettings(), sel = $('#voiceMode');
+  const edge = browserVoices().some(v => /Ava/i.test(v.name) && /Microsoft/i.test(v.name) && /Online|Natural/i.test(v.name));
+  const opts = [['auto', 'Automatic (recommended)'], ['azure', 'Ava, from Azure (any browser)']];
+  if (edge) opts.push(['edge', 'Ava, built into Edge']);
+  for (const v of browserVoices()) opts.push(['browser:' + v.name, `${v.name} (${v.lang})`]);
+  sel.replaceChildren(...opts.map(([v, l]) => new Option(l, v)));
+  sel.value = s.mode === 'browser' ? 'browser:' + s.browserVoice : s.mode;
+  if (!sel.value) sel.value = 'auto';
+  $('#voiceRate').value = s.rate;
+  $('#voiceRateVal').textContent = s.rate.toFixed(1) + '×';
+  const now = { edge: 'Ava built into Edge (free)', azure: 'Ava from Azure', browser: 'this browser’s own voice' }[autoChoice()];
+  $('#voiceNote').textContent = `Automatic uses Ava in Edge for free, otherwise Ava from Azure, otherwise this browser’s voice. Right now: ${now}.`;
+  $('#micNote').textContent = canListen()
+    ? 'Voice input: tap Voice above the grid, then say a move like “knight f6”, “e4” or “castle kingside”. On the Color tab, say “white” or “black”.'
+    : 'Voice input needs Chrome, Edge or Safari.';
+}
+function saveVoice() {
+  const v = $('#voiceMode').value, s = getVoiceSettings();
+  if (v.startsWith('browser:')) { s.mode = 'browser'; s.browserVoice = v.slice(8); } else s.mode = v;
+  s.rate = +$('#voiceRate').value;
+  setVoiceSettings(s);
+  $('#voiceRateVal').textContent = s.rate.toFixed(1) + '×';
+}
+$('#voiceBtn').addEventListener('click', () => { fillVoices(); dlg.showModal(); });
+$('#voiceMode').addEventListener('change', saveVoice);
+$('#voiceRate').addEventListener('input', saveVoice);
+$('#voiceTest').addEventListener('click', () => speak('Knight to F six'));
+onVoicesChanged(() => { if (dlg.open) fillVoices(); });
+
+/* ---------- Offline: cache the app so it opens without a connection ---------- */
+if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
+  addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}

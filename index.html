@@ -25,6 +25,10 @@
     <button role="tab" id="tab-play" aria-controls="panel-play" aria-selected="false">Play</button>
     <button role="tab" id="tab-color" aria-controls="panel-color" aria-selected="false">Color</button>
   </nav>
+  <button class="layout-toggle voice-btn" id="voiceBtn" type="button" aria-label="Voice settings" title="Voice settings">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+    <span>Voice</span>
+  </button>
   <button class="layout-toggle" id="layoutToggle" type="button" aria-label="Switch layout">
     <svg class="ic-desktop" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
     <svg class="ic-mobile" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>
@@ -52,7 +56,7 @@
       </div>
     </div>
     <div class="card grid-card" id="pzGridCard">
-      <div class="grid-head"><span class="pick" id="pzPick">Choose a piece, a letter and a number</span><button type="button" class="link-btn" id="pzClear">Clear</button></div>
+      <div class="grid-head"><span class="pick" id="pzPick">Choose a piece, a letter and a number</span><span class="head-btns"><button type="button" class="mic" id="pzMic" aria-pressed="false" title="Voice input: say a move, like “knight f6”" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Voice</span></button><button type="button" class="link-btn" id="pzClear">Clear</button></span></div>
       <div class="move-grid" id="pzGrid" role="group" aria-label="Move input">
         <div class="col" data-col="piece" role="radiogroup" aria-label="Piece"></div>
         <div class="col" data-col="file" role="radiogroup" aria-label="Letter"></div>
@@ -141,7 +145,7 @@
       </div>
     </div>
     <div class="card grid-card" id="plGridCard">
-      <div class="grid-head"><span class="pick" id="plPick">Choose a piece, a letter and a number</span><button type="button" class="link-btn" id="plClear">Clear</button></div>
+      <div class="grid-head"><span class="pick" id="plPick">Choose a piece, a letter and a number</span><span class="head-btns"><button type="button" class="mic" id="plMic" aria-pressed="false" title="Voice input: say a move, like “knight f6”" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Voice</span></button><button type="button" class="link-btn" id="plClear">Clear</button></span></div>
       <div class="move-grid" id="plGrid" role="group" aria-label="Move input">
         <div class="col" data-col="piece" role="radiogroup" aria-label="Piece"></div>
         <div class="col" data-col="file" role="radiogroup" aria-label="Letter"></div>
@@ -171,16 +175,52 @@
 
   <!-- COLOR -->
   <section class="panel" id="panel-color" role="tabpanel" aria-labelledby="tab-color" hidden>
-    <div class="board-col">
+    <label class="switch top-switch"><input type="checkbox" data-show="color"><span></span>Show board</label>
+    <div class="stage" id="coStage">
       <div class="board-wrap" data-board="color" hidden><div class="board"></div></div>
-      <p class="board-off" data-boardoff="color">Board hidden. Turn on <b>Show board</b> to check your answers.</p>
+      <div class="note-col">
+        <div class="co-card" id="coCard" aria-live="polite">
+          <div class="co-top"><span class="lm-label">What color is</span>
+            <span class="head-btns"><button type="button" class="mic" id="coMic" aria-pressed="false" title="Voice input: say a move, “white” or “black”" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Voice</span></button><button type="button" class="lm-speak" id="coSpeak" aria-pressed="false" aria-label="Read squares aloud" title="Read squares aloud"><svg class="ic-on" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg class="ic-off" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="m16 9 6 6M22 9l-6 6"/></svg><span class="lm-speak-lbl">Off</span></button></span>
+          </div>
+          <span class="co-square" id="coSquare">–</span>
+          <span class="lm-words" id="coWords"></span>
+        </div>
+        <div class="co-answers">
+          <button type="button" class="co-btn co-white" id="coWhite">White</button>
+          <button type="button" class="co-btn co-black" id="coBlack">Black</button>
+        </div>
+        <p class="status" id="coFeedback" aria-live="polite"></p>
+        <p class="fine co-keys">Keys: W or ← for White, B or → for Black.</p>
+      </div>
     </div>
-    <div class="side-col">
-      <label class="switch"><input type="checkbox" data-show="color"><span></span>Show board</label>
-      <div class="card"><h2>Square colors</h2><p>Name the color of a random square, Black or White. Arrives in Phase 4.</p></div>
+    <div class="card co-stats">
+      <div><span class="k">Correct</span><span class="v" id="coRight">0/0</span></div>
+      <div><span class="k">Streak</span><span class="v" id="coStreak">0</span></div>
+      <div><span class="k">Best streak</span><span class="v" id="coBest">0</span></div>
+      <div><span class="k">Avg time</span><span class="v" id="coAvg">–</span></div>
+      <button type="button" class="link-btn" id="coReset">Start over</button>
     </div>
   </section>
 </main>
+
+<dialog class="dlg" id="voiceDlg" aria-labelledby="voiceDlgTitle">
+  <form method="dialog">
+    <h2 id="voiceDlgTitle">Voice</h2>
+    <label class="field">Reading voice
+      <select id="voiceMode"></select>
+    </label>
+    <p class="fine" id="voiceNote"></p>
+    <label class="field">Speed <span class="val" id="voiceRateVal"></span>
+      <input type="range" class="range1" id="voiceRate" min="0.6" max="1.6" step="0.1" value="1">
+    </label>
+    <div class="dlg-row">
+      <button type="button" class="btn" id="voiceTest">Test: “Knight to F six”</button>
+      <button class="btn primary" value="close">Done</button>
+    </div>
+    <p class="fine" id="micNote"></p>
+  </form>
+</dialog>
 
 <footer class="foot">Puzzles from the <a href="https://database.lichess.org/#puzzles" target="_blank" rel="noopener">Lichess puzzle database</a> (CC0). Board by <a href="https://github.com/lichess-org/chessground" target="_blank" rel="noopener">chessground</a>.</footer>
 <script type="module" src="/src/main.js"></script>

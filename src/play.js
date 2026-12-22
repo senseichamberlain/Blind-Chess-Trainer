@@ -91,7 +91,7 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
     const box = $('#plNotation');
     if (!hist.length) {
       const p = document.createElement('p'); p.className = 'muted';
-      p.textContent = you === 'white' ? 'Make your first move with the grid below.' : 'The computer is about to make the first move.';
+      p.textContent = you === 'white' ? 'Make Your Move' : 'The computer is about to make the first move.';
       box.replaceChildren(p); return;
     }
     // One row per move number, newest row on top, so the latest moves stay in view.
@@ -293,5 +293,14 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
   render();
   if (!over && colorOf(game.fen()) !== you) computerMove();
 
-  return { boardMove, redraw: () => render(), shownChanged: () => render() };
+  // Voice input: fill the grid from what was heard, then try the move.
+  function voice(parsed) {
+    if (!parsed) return false;
+    if (parsed.castle) Object.assign(parsed, { piece: 'k', file: parsed.castle === 'k' ? 'g' : 'c', rank: you === 'white' ? '1' : '8' });
+    for (const c of ['piece', 'file', 'rank']) if (parsed[c]) pick[c] = parsed[c];
+    syncGrid(); tryGridMove();
+    return true;
+  }
+
+  return { boardMove, voice, say, redraw: () => render(), shownChanged: () => render() };
 }

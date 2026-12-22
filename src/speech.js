@@ -1,5 +1,6 @@
-// Turns chess notation into words and reads it aloud with the browser's built-in voices.
-// Prefers Microsoft Ava (available in Edge), then any English voice.
+// Turns chess notation into words and reads it aloud.
+// Voices: Microsoft Ava in Edge (free, built into the browser), Azure Ava through
+// this site's /api/tts function (any browser), or any voice the browser offers.
 
 const PIECE = { K: 'King', Q: 'Queen', R: 'Rook', B: 'Bishop', N: 'Knight' };
 const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
@@ -21,33 +22,81 @@ export function sanToWords(san) {
   const body = PIECE[s[0]] ? s.slice(1) : s;
   const to = body.slice(-2);
   const capture = body.includes('x');
-  let from = body.slice(0, -2).replace('x', '');
+  const from = body.slice(0, -2).replace('x', '');
   // Disambiguation (e.g. Nbd2, R1e2) or the pawn's file on a capture (exd5).
   const fromWords = from ? ' ' + from.split('').map(c => (/[a-h]/.test(c) ? c.toUpperCase() : NUM[+c])).join(' ') : '';
-  const lead = piece === 'Pawn' && capture ? 'Pawn' + fromWords : piece + fromWords;
-  return `${lead} ${capture ? 'takes' : 'to'} ${square(to)}${promo}${suffix}`;
+  return `${piece}${fromWords} ${capture ? 'takes' : 'to'} ${square(to)}${promo}${suffix}`;
 }
+export const squareWords = sq => square(sq);
 
-let voice = null;
-function pickVoice() {
-  const vs = speechSynthesis.getVoices();
-  voice = vs.find(v => /Ava/i.test(v.name) && /Microsoft/i.test(v.name))
-    || vs.find(v => /^en[-_]US/i.test(v.lang) && /Natural|Online/i.test(v.name))
-    || vs.find(v => /^en[-_]US/i.test(v.lang))
-    || vs.find(v => /^en/i.test(v.lang)) || null;
+/* ---------- Settings ---------- */
+const KEY = 'bct.voice';
+const defaults = { mode: 'auto', browserVoice: '', rate: 1 };
+export function getVoiceSettings() {
+  try { return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...defaults }; }
 }
-if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.addEventListener?.('voiceschanged', pickVoice); }
+export function setVoiceSettings(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} }
 
-export const canSpeak = () => 'speechSynthesis' in window;
+/* ---------- Browser voices ---------- */
+const hasSynth = 'speechSynthesis' in window;
+export const browserVoices = () => (hasSynth ? speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)) : []);
+const edgeAva = () => browserVoices().find(v => /Ava/i.test(v.name) && /Microsoft/i.test(v.name) && /Online|Natural/i.test(v.name));
+function pickBrowserVoice(name) {
+  const vs = browserVoices();
+  return (name && vs.find(v => v.name === name)) || edgeAva()
+    || vs.find(v => /^en[-_]US/i.test(v.lang) && /Natural|Online|Google/i.test(v.name))
+    || vs.find(v => /^en[-_]US/i.test(v.lang)) || vs[0] || null;
+}
+export function onVoicesChanged(fn) { if (hasSynth) speechSynthesis.addEventListener?.('voiceschanged', fn); }
 
-export function speak(text) {
-  if (!canSpeak()) return;
+function speakBrowser(text, s) {
+  if (!hasSynth) return false;
   try {
-  speechSynthesis.cancel();
-  if (!text) return;
-  const u = new SpeechSynthesisUtterance(text);
-  if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-US';
-  u.rate = 0.95;
-  speechSynthesis.speak(u);
-  } catch { /* speaking is best-effort; never block moving on */ }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = pickBrowserVoice(s.browserVoice);
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+    u.rate = 0.95 * s.rate;
+    speechSynthesis.speak(u);
+    return true;
+  } catch { return false; }
+}
+
+/* ---------- Azure Ava (through /api/tts on this site) ---------- */
+let audio = null, azureDown = false;
+const clips = new Map();
+async function speakAzure(text, s) {
+  if (azureDown) return false;
+  try {
+    let url = clips.get(text);
+    if (!url) {
+      const r = await fetch(`/api/tts?text=${encodeURIComponent(text)}`);
+      if (!r.ok) { if (r.status === 503 || r.status === 404) azureDown = true; return false; }
+      url = URL.createObjectURL(await r.blob());
+      clips.set(text, url);
+    }
+    stop();
+    audio = new Audio(url);
+    audio.playbackRate = s.rate;
+    await audio.play();
+    return true;
+  } catch { return false; }
+}
+
+export const canSpeak = () => hasSynth || typeof Audio !== 'undefined';
+export function stop() {
+  try { if (hasSynth) speechSynthesis.cancel(); } catch {}
+  if (audio) { audio.pause(); audio = null; }
+}
+
+/** Which voice "auto" will use right now: 'edge' | 'azure' | 'browser'. */
+export function autoChoice() { return edgeAva() ? 'edge' : azureDown ? 'browser' : 'azure'; }
+
+/** Read text aloud with the chosen voice; falls back so something is always heard. */
+export async function speak(text) {
+  if (!text) { stop(); return; }
+  const s = getVoiceSettings();
+  const mode = s.mode === 'auto' ? autoChoice() : s.mode;
+  if (mode === 'azure' && await speakAzure(text, s)) return;
+  speakBrowser(text, mode === 'edge' ? { ...s, browserVoice: edgeAva()?.name || '' } : s);
 }
