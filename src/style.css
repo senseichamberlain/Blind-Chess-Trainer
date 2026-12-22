@@ -254,3 +254,6 @@ main{flex:1;width:100%;margin:0 auto;padding:16px}
 @keyframes checkFade{0%{opacity:0}10%,75%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.solved-check svg{animation:none}}
 .note-col .status:empty{display:none}
+/* File letters: one per square, tucked into each bottom square's lower-right corner (like Lichess) */
+.cg-wrap coords.files{left:0;bottom:0;width:100%;height:auto;text-align:right}
+.cg-wrap coords.files coord{flex:0 0 12.5%;padding:0 .35em .15em 0;line-height:1}
