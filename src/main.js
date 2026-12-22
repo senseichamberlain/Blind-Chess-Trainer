@@ -1,5 +1,6 @@
 import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
+import { sanToWords, speak, canSpeak } from './speech.js';
 import { Engine, winShare, evalLabel } from './engine.js';
 import 'chessground/assets/chessground.base.css';
 import 'chessground/assets/chessground.brown.css';
@@ -435,6 +436,17 @@ function nextPuzzle() {
 }
 $('#pzNextPuzzle').addEventListener('click', nextPuzzle);
 $('#pzSkip').addEventListener('click', nextPuzzle);
+
+// Speaker: reads the highlighted move aloud ("Knight to F six"), then steps to the next move.
+$('#pzSpeak').addEventListener('click', () => {
+  if (!pz || pz.loading) return;
+  if (!canSpeak()) { setStatus('This browser cannot read moves aloud.', 'bad'); return; }
+  const target = pz.cur.san ? pz.cur : pz.cur.children[0];
+  if (!target) return;
+  speak(sanToWords(target.san));
+  const next = target.children[0] || target;
+  if (next !== pz.cur) goTo(next);
+});
 
 // Hint: names the piece to move and selects it in the grid.
 $('#pzHint').addEventListener('click', () => {

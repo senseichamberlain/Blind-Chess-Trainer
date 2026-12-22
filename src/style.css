@@ -233,6 +233,7 @@ main{flex:1;width:100%;margin:0 auto;padding:16px}
 .next-puzzle.to-move:disabled{opacity:1;cursor:default;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .skip{justify-self:center;min-height:32px;padding:2px 8px;font-size:14px;margin-top:-6px;text-decoration:underline;text-underline-offset:3px}
 .skip[hidden]{display:none}
-.np-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.np-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
 .hint{padding-inline:20px}
 .hint[hidden]{display:none}
+.speak{padding-inline:14px;display:inline-grid;place-items:center}
