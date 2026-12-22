@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "description": "Blindfold chess trainer: Lichess opening puzzles, play vs Stockfish, square colors",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "node scripts/copy-engine.mjs && vite",
+    "build": "node scripts/copy-engine.mjs && vite build",
     "preview": "vite preview",
     "build:puzzles": "node scripts/build-puzzles.mjs"
   },
@@ -19,7 +19,8 @@
   "homepage": "https://github.com/senseichamberlain/blind-chess-trainer#readme",
   "dependencies": {
     "chess.js": "^1.4.0",
-    "chessground": "^9.2.1"
+    "chessground": "^9.2.1",
+    "stockfish": "^19.0.2"
   },
   "devDependencies": {
     "vite": "^8.4.5"

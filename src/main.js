@@ -1,5 +1,6 @@
 import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
+import { Engine, winShare, evalLabel } from './engine.js';
 import 'chessground/assets/chessground.base.css';
 import 'chessground/assets/chessground.brown.css';
 import 'chessground/assets/chessground.cburnett.css';
@@ -11,10 +12,16 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('bct.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('bct.' + k, JSON.stringify(v)); } catch {} },
 };
+const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const PIECES = [['k', 'King'], ['q', 'Queen'], ['r', 'Rook'], ['b', 'Bishop'], ['n', 'Knight'], ['p', 'Pawn']];
+const pieceName = c => PIECES.find(p => p[0] === c)[1];
 
 /* Boards are created lazily, the first time a tab's board is shown. */
 const boards = {};
-const boardState = { puzzles: { fen: 'start' }, play: { fen: 'start' }, color: { fen: '8/8/8/8/8/8/8/8 w - - 0 1' } };
+const boardState = { puzzles: { fen: START }, play: { fen: START }, color: { fen: '8/8/8/8/8/8/8/8 w - - 0 1' } };
+const shown = {};
+let pz = null;                       // the open puzzle
+let engine = null, evalTimer = 0;    // Stockfish worker, started on first use
 
 /* ---------- Layout toggle (top right) ---------- */
 const root = document.documentElement;
@@ -30,13 +37,16 @@ $('#layoutToggle').addEventListener('click', () => setLayout(root.dataset.layout
 
 /* ---------- Tabs ---------- */
 const tabs = ['puzzles', 'play', 'color'];
+let activeTab = 'puzzles';
 function showTab(name) {
+  activeTab = name;
   tabs.forEach(t => {
     $('#tab-' + t).setAttribute('aria-selected', String(t === name));
     $('#panel-' + t).hidden = t !== name;
   });
   store.set('tab', name);
   if (boards[name]) requestAnimationFrame(() => boards[name].redrawAll());
+  updateEval();
 }
 tabs.forEach((t, i) => {
   const b = $('#tab-' + t);
@@ -46,25 +56,39 @@ tabs.forEach((t, i) => {
     if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; showTab(n); $('#tab-' + n).focus(); }
   });
 });
-showTab(store.get('tab', 'puzzles'));
 
 /* ---------- Boards (chessground, Lichess default look) ---------- */
 function ensureBoard(name) {
   if (boards[name]) return boards[name];
   const el = document.querySelector(`[data-board="${name}"] .board`);
-  boards[name] = Chessground(el, { viewOnly: true, coordinates: true, animation: { duration: 200 }, ...boardState[name] });
+  const { movable = {}, ...rest } = boardState[name];
+  boards[name] = Chessground(el, {
+    coordinates: true, animation: { duration: 200 },
+    highlight: { lastMove: true, check: true },
+    premovable: { enabled: false },
+    ...rest,
+    movable: { free: false, showDests: true, ...movable, events: { after: (o, d) => onBoardMove(name, o, d) } },
+  });
   return boards[name];
 }
 function setBoard(name, cfg) {
   Object.assign(boardState[name], cfg);
   if (boards[name]) boards[name].set(cfg);
 }
+function onBoardMove(name, from, to) {
+  if (name === 'puzzles') puzzleBoardMove(from, to);
+}
 $$('[data-show]').forEach(input => {
   const name = input.dataset.show;
   const apply = () => {
+    shown[name] = input.checked;
     document.querySelector(`[data-board="${name}"]`).hidden = !input.checked;
-    document.querySelector(`[data-boardoff="${name}"]`).hidden = input.checked;
+    const off = document.querySelector(`[data-boardoff="${name}"]`);
+    if (off) off.hidden = input.checked;
+    const stage = $('#panel-' + name + ' .stage');
+    if (stage) stage.classList.toggle('with-board', input.checked);
     if (input.checked) requestAnimationFrame(() => ensureBoard(name).redrawAll());
+    if (name === 'puzzles') { if (input.checked && pz) pz.usedBoard = true; if (pz && !pz.loading) renderNotation(); updateEval(); }
   };
   input.checked = store.get('show.' + name, false);
   input.addEventListener('change', () => { store.set('show.' + name, input.checked); apply(); });
@@ -72,27 +96,368 @@ $$('[data-show]').forEach(input => {
 });
 addEventListener('resize', () => Object.values(boards).forEach(b => b.redrawAll()));
 
-/* ---------- Puzzle library and filters ---------- */
+/* ---------- Move helpers ---------- */
+const uciOf = m => m.from + m.to + (m.promotion || '');
+function legalDests(fen) {
+  const g = new Chess(fen), dests = new Map();
+  for (const m of g.moves({ verbose: true })) {
+    if (!dests.has(m.from)) dests.set(m.from, []);
+    if (!dests.get(m.from).includes(m.to)) dests.get(m.from).push(m.to);
+  }
+  return dests;
+}
+const colorOf = fen => (fen.split(' ')[1] === 'w' ? 'white' : 'black');
+const toMove = s => ({ from: s.slice(0, 2), to: s.slice(2, 4), promotion: s[4] });
+
+/* ======================================================================
+   PUZZLES
+   A puzzle is a move tree. The main line is the game's moves up to the
+   puzzle, then the solution as you find it. Moves made anywhere else
+   (an earlier position, the other side, after solving) become sidelines.
+   ====================================================================== */
+let nodeSeq = 0, openSeq = 0, selectedId = null;
+const visited = []; let visitPos = -1;
+const mkNode = (parent, move, fen, kind) => ({ id: ++nodeSeq, parent, children: [], san: move?.san, uci: move ? uciOf(move) : null, fen, kind });
+
+function addChild(parent, move, kind) {
+  const g = new Chess(parent.fen);
+  const m = g.move(typeof move === 'string' ? (/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move) ? toMove(move) : move) : move);
+  const existing = parent.children.find(c => c.uci === uciOf(m));
+  if (existing) return existing;
+  const n = mkNode(parent, m, g.fen(), kind);
+  parent.children.push(n);
+  return n;
+}
+const onMain = n => { for (let x = n; x.parent; x = x.parent) if (x.parent.children[0] !== x) return false; return true; };
+
+// Moves from the start of the game to the puzzle (ending with the opponent's move),
+// fetched once from the Lichess API and kept on this device.
+async function premoves(p) {
+  const key = 'pre.' + p[0];
+  const cached = store.get(key, null);
+  if (cached) return cached;
+  const r = await fetch(`https://lichess.org/api/puzzle/${encodeURIComponent(p[0])}`, { headers: { Accept: 'application/json' } });
+  if (!r.ok) throw new Error('Lichess ' + r.status);
+  const j = await r.json();
+  const tokens = String(j.game?.pgn || '').replace(/\{[^}]*\}/g, ' ').split(/\s+/)
+    .filter(t => t && !/^\d+\.+$/.test(t) && !/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t)).map(t => t.replace(/^\d+\.+/, ''));
+  const board = f => f.split(' ').slice(0, 4).join(' ');
+  const first = p[2].split(' ')[0];
+  const after = new Chess(p[1]); after.move(toMove(first));
+  const want = board(after.fen()), before = board(p[1]), firstSan = after.history()[0];
+  const g = new Chess(), sans = [];
+  const done = s => { store.set(key, s); return s; };
+  if (board(g.fen()) === before) return done([firstSan]);
+  for (const t of tokens) {
+    let m; try { m = g.move(t); } catch { break; }
+    sans.push(m.san);
+    if (board(g.fen()) === want) return done(sans);
+    if (board(g.fen()) === before) return done([...sans, firstSan]);
+  }
+  throw new Error('Moves did not match the puzzle');
+}
+
+async function openPuzzle(p, { remember = true } = {}) {
+  const myId = ++openSeq;
+  selectedId = p[0];
+  if (remember) { visited.splice(visitPos + 1); visited.push(p[0]); visitPos = visited.length - 1; }
+  const sol = p[2].split(' ');
+  pz = { p, sol, step: 1, solved: false, revealed: false, mistakes: 0, usedBoard: !!shown.puzzles, loading: true, fallback: false };
+  renderList();
+  $('#pzNotation').innerHTML = '<p class="muted">Loading the game moves from Lichess…</p>';
+  setStatus('');
+  let rootNode, live;
+  try {
+    const sans = await premoves(p);
+    if (myId !== openSeq) return;
+    rootNode = mkNode(null, null, START, 'pre');
+    live = rootNode;
+    for (const s of sans) live = addChild(live, s, 'pre');
+  } catch {
+    if (myId !== openSeq) return;
+    // Couldn't reach Lichess: start from the puzzle position, with only the opponent's move.
+    rootNode = mkNode(null, null, p[1], 'pre');
+    live = addChild(rootNode, sol[0], 'pre');
+    pz.fallback = true;
+  }
+  Object.assign(pz, { root: rootNode, live, cur: live, loading: false, solverColor: colorOf(live.fen) });
+  setBoard('puzzles', { orientation: pz.solverColor });
+  goTo(live, { flash: true });
+  setStatus(`${pz.solverColor === 'white' ? 'White' : 'Black'} to move. Find the best move.`);
+}
+
+function goTo(node, { flash = false } = {}) {
+  if (!pz) return;
+  pz.cur = node;
+  const g = new Chess(node.fen);
+  setBoard('puzzles', {
+    fen: node.fen, lastMove: node.uci ? [node.uci.slice(0, 2), node.uci.slice(2, 4)] : undefined,
+    turnColor: colorOf(node.fen), check: g.inCheck(),
+    movable: { color: g.isGameOver() ? undefined : colorOf(node.fen), dests: legalDests(node.fen) },
+  });
+  renderNotation(flash);
+  clearPick();
+  updateEval();
+}
+
+// Every move, from the board or the input grid, comes through here.
+function playMove(uci) {
+  if (!pz || pz.loading) return false;
+  const cur = pz.cur;
+  const g = new Chess(cur.fen);
+  let m;
+  try { m = g.move(toMove(uci)); } catch { return false; }
+  const isAttempt = cur === pz.live && !pz.solved && !pz.revealed && colorOf(cur.fen) === pz.solverColor;
+  if (isAttempt) {
+    const lastStep = pz.step === pz.sol.length - 1;
+    if (uciOf(m) === pz.sol[pz.step] || (lastStep && g.isCheckmate())) {
+      const n = addChild(cur, m, 'main');
+      pz.live = n; pz.step++;
+      goTo(n);
+      if (pz.step >= pz.sol.length) { finishPuzzle(true); return true; }
+      setStatus('Correct. Keep going…', 'ok');
+      setTimeout(() => {
+        if (!pz || pz.live !== n) return;
+        const reply = addChild(n, pz.sol[pz.step], 'main');
+        pz.live = reply; pz.step++;
+        if (pz.cur === n) goTo(reply, { flash: true });
+        setStatus(`Opponent played ${reply.san}. Your move.`, 'ok');
+      }, 600);
+      return true;
+    }
+    pz.mistakes++;
+    setStatus(`${m.san} isn't the move. Try again.`, 'bad');
+    shakeGrid();
+    goTo(cur); // snap the board back
+    return false;
+  }
+  // Free move: extends the main line once the puzzle is done, otherwise a sideline.
+  const kind = cur.children.length === 0 && onMain(cur) && (pz.solved || pz.revealed) ? 'main' : 'side';
+  goTo(addChild(cur, m, kind));
+  return true;
+}
+
+function finishPuzzle(solved) {
+  if (solved) pz.solved = true; else pz.revealed = true;
+  const done = store.get('done', {});
+  if (!done[pz.p[0]]) done[pz.p[0]] = { at: Date.now(), mistakes: pz.mistakes, board: pz.usedBoard, revealed: !solved };
+  store.set('done', done);
+  setStatus(solved ? (pz.mistakes ? `Solved, with ${pz.mistakes} wrong tr${pz.mistakes === 1 ? 'y' : 'ies'}.` : 'Solved!') : 'Solution shown.', solved ? 'ok' : '');
+  renderNotation();
+  renderList();
+  updateEval();
+}
+
+function revealSolution() {
+  if (!pz || pz.loading || pz.solved || pz.revealed) return;
+  let n = pz.live;
+  for (let i = pz.step; i < pz.sol.length; i++) n = addChild(n, pz.sol[i], 'main');
+  pz.live = n; pz.step = pz.sol.length;
+  finishPuzzle(false);
+  goTo(n);
+}
+
+function puzzleBoardMove(from, to) {
+  if (!pz) return;
+  const options = new Chess(pz.cur.fen).moves({ verbose: true }).filter(m => m.from === from && m.to === to);
+  if (options.length > 1) { goTo(pz.cur); askPromotion(options); return; }
+  if (options.length === 1) playMove(uciOf(options[0]));
+}
+
+/* ---------- Notation ---------- */
+function renderNotation(flash = false) {
+  const box = $('#pzNotation');
+  if (!pz || pz.loading) return;
+  const moves = document.createElement('div');
+  moves.className = 'moves';
+  const head = document.createElement('h3');
+  head.textContent = pz.fallback ? 'Puzzle position (game moves unavailable)' : `Puzzle ${pz.p[0]} · rated ${pz.p[3]}`;
+  const moveBtn = (n, forceNo) => {
+    const frag = document.createDocumentFragment();
+    const [, side, , , , full] = n.parent.fen.split(' ');
+    const pair = document.createElement('span'); pair.className = 'pair';
+    if (side === 'w' || forceNo) {
+      const no = document.createElement('span'); no.className = 'no';
+      no.textContent = side === 'w' ? `${full}.` : `${full}…`;
+      pair.append(no);
+    }
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = n.san;
+    if (n.kind === 'main' && colorOf(n.parent.fen) === pz.solverColor) b.classList.add('solver');
+    if (n === pz.cur) { b.classList.add('cur'); if (flash) b.classList.add('flash'); b.setAttribute('aria-current', 'true'); }
+    b.addEventListener('click', () => goTo(n));
+    pair.append(b);
+    frag.append(pair, ' ');
+    return frag;
+  };
+  const line = (start, container, forceFirst) => {
+    let n = start, force = forceFirst;
+    while (n) {
+      container.append(moveBtn(n, force));
+      force = false;
+      const sib = n.parent.children;
+      if (sib[0] === n && sib.length > 1) {
+        for (const v of sib.slice(1)) {
+          const span = document.createElement('span'); span.className = 'var';
+          span.append(' (');
+          line(v, span, true);
+          span.append(') ');
+          container.append(span);
+        }
+        force = true;
+      }
+      n = n.children[0];
+    }
+  };
+  if (pz.root.children[0]) line(pz.root.children[0], moves, true);
+  const hint = document.createElement('p');
+  hint.className = 'hint';
+  hint.textContent = shown.puzzles
+    ? 'Tap a move to go back to it. Moves made from earlier positions, or after solving, become sidelines.'
+    : 'Tap a move to go back to it.';
+  box.replaceChildren(head, moves, hint);
+  // Keep the current move in view inside the notation box, without scrolling the page.
+  const cur = box.querySelector('.cur');
+  if (cur && box.scrollHeight > box.clientHeight) box.scrollTop = cur.offsetTop - box.clientHeight / 2;
+}
+
+function setStatus(text, kind = '') {
+  const s = $('#pzStatus');
+  s.textContent = text;
+  s.className = 'status' + (kind ? ' ' + kind : '');
+}
+
+/* ---------- Piece / Letter / Number grid ---------- */
+const pick = { piece: null, file: null, rank: null };
+function buildGrid() {
+  const cols = { piece: PIECES, file: 'abcdefgh'.split('').map(f => [f, f]), rank: '12345678'.split('').map(r => [r, r]) };
+  for (const [col, items] of Object.entries(cols)) {
+    $(`#pzGrid [data-col="${col}"]`).replaceChildren(...items.map(([val, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = label; b.dataset.val = val;
+      b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
+      b.addEventListener('click', () => { pick[col] = pick[col] === val ? null : val; syncGrid(); tryGridMove(); });
+      return b;
+    }));
+  }
+}
+function syncGrid() {
+  for (const col of ['piece', 'file', 'rank']) $$(`#pzGrid [data-col="${col}"] button`).forEach(b => b.setAttribute('aria-checked', String(b.dataset.val === pick[col])));
+  $('#pzPick').textContent = pick.piece || pick.file || pick.rank
+    ? `${pick.piece ? pieceName(pick.piece) : '—'} ${pick.file || '·'}${pick.rank || '·'}`
+    : 'Choose a piece, a letter and a number';
+}
+function clearPick() { pick.piece = pick.file = pick.rank = null; syncGrid(); $('#pzChoice').hidden = true; }
+function shakeGrid() { const g = $('#pzGrid'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); }
+
+function tryGridMove() {
+  if (!pick.piece || !pick.file || !pick.rank || !pz || pz.loading) return;
+  const to = pick.file + pick.rank;
+  const options = new Chess(pz.cur.fen).moves({ verbose: true }).filter(m => m.piece === pick.piece && m.to === to);
+  if (!options.length) { setStatus(`No ${pieceName(pick.piece).toLowerCase()} can move to ${to}.`, 'bad'); shakeGrid(); clearPick(); return; }
+  const froms = [...new Set(options.map(m => m.from))];
+  if (froms.length > 1) return askFrom(options);
+  if (options.length > 1) return askPromotion(options);
+  playMove(uciOf(options[0]));
+}
+function choice(labelText, buttons) {
+  const box = $('#pzChoice');
+  const label = document.createElement('span'); label.textContent = labelText;
+  box.replaceChildren(label, ...buttons.map(([text, fn]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = text;
+    b.addEventListener('click', () => { box.hidden = true; fn(); });
+    return b;
+  }));
+  box.hidden = false;
+}
+function askFrom(options) {
+  const froms = [...new Set(options.map(m => m.from))];
+  choice(`Which ${pieceName(options[0].piece).toLowerCase()}?`, froms.map(f => [`from ${f}`, () => {
+    const opts = options.filter(m => m.from === f);
+    opts.length > 1 ? askPromotion(opts) : playMove(uciOf(opts[0]));
+  }]));
+}
+function askPromotion(options) {
+  choice('Promote to:', ['q', 'r', 'b', 'n'].map(pc => [pieceName(pc), () => playMove(uciOf(options.find(o => o.promotion === pc)))]));
+}
+$('#pzClear').addEventListener('click', clearPick);
+$('#pzReveal').addEventListener('click', revealSolution);
+
+/* ---------- Previous / Last move / Next ---------- */
+$('#pzLast').addEventListener('click', () => {
+  if (!pz || pz.loading || !pz.cur.parent) return;
+  const n = pz.cur;
+  setBoard('puzzles', { fen: n.parent.fen, lastMove: undefined });
+  setTimeout(() => goTo(n, { flash: true }), 250);
+});
+$('#pzNext').addEventListener('click', () => {
+  const todo = currentMatches().filter(p => !isDone(p[0]) && p[0] !== selectedId);
+  if (!todo.length) return;
+  const all = currentMatches();
+  const i = all.findIndex(p => p[0] === selectedId);
+  const next = all.slice(i + 1).find(p => !isDone(p[0])) || todo[0];
+  openPuzzle(next);
+});
+$('#pzPrev').addEventListener('click', () => {
+  if (visitPos <= 0) return;
+  visitPos--;
+  const p = findPuzzle(visited[visitPos]);
+  if (p) openPuzzle(p, { remember: false });
+});
+addEventListener('keydown', e => {
+  if (activeTab !== 'puzzles' || !pz || pz.loading || e.target.closest('input,select,textarea')) return;
+  if (e.key === 'ArrowLeft' && pz.cur.parent) { e.preventDefault(); goTo(pz.cur.parent); }
+  else if (e.key === 'ArrowRight' && pz.cur.children[0]) { e.preventDefault(); goTo(pz.cur.children[0]); }
+});
+
+/* ---------- Eval bar (Stockfish.js) ---------- */
+function updateEval() {
+  const bar = $('#evalBar');
+  const fill = bar.querySelector('.fill'), lbl = bar.querySelector('.lbl');
+  if (!(activeTab === 'puzzles' && shown.puzzles && pz && !pz.loading)) { engine?.stop(); return; }
+  bar.classList.toggle('flip', pz.solverColor === 'black');
+  // Like Lichess, the evaluation stays hidden until the puzzle is solved or its solution shown.
+  if (!pz.solved && !pz.revealed) {
+    bar.classList.add('locked'); lbl.textContent = '';
+    bar.title = 'Evaluation appears after you solve the puzzle';
+    engine?.stop(); return;
+  }
+  bar.classList.remove('locked'); bar.title = 'Evaluation (Stockfish)';
+  clearTimeout(evalTimer);
+  evalTimer = setTimeout(() => {
+    const g = new Chess(pz.cur.fen);
+    if (g.isCheckmate()) { fill.style.height = (colorOf(pz.cur.fen) === 'white' ? 0 : 100) + '%'; lbl.textContent = '#'; return; }
+    if (g.isDraw()) { fill.style.height = '50%'; lbl.textContent = '½'; return; }
+    try { engine = engine || new Engine(); } catch { return; }
+    engine.analyse(pz.cur.fen, 16, info => {
+      if (info.done || (info.cp == null && info.mate == null)) return;
+      fill.style.height = (winShare(info) * 100).toFixed(1) + '%';
+      lbl.textContent = evalLabel(info);
+    });
+  }, 150);
+}
+
+/* ======================================================================
+   Puzzle library and filters
+   ====================================================================== */
 const F = {
   opening: $('#opening'), search: $('#openingSearch'), variation: $('#variation'),
   visMin: $('#visMin'), visMax: $('#visMax'), ratMin: $('#ratMin'), ratMax: $('#ratMax'),
 };
-let index = null, current = null, selectedId = null;
+let index = null, current = null;
 const cache = new Map();
 const saved = store.get('filters', {});
-
-const movesBefore = p => Math.ceil(p[5] / 2);                   // full moves to visualize
-const solutionLen = p => Math.ceil((p[2].split(' ').length - 1) / 2); // solver's moves
+const movesBefore = p => Math.ceil(p[5] / 2);
+const solutionLen = p => Math.ceil((p[2].split(' ').length - 1) / 2);
+const isDone = id => !!store.get('done', {})[id];
+const findPuzzle = id => { for (const o of cache.values()) { const p = o.puzzles.find(x => x[0] === id); if (p) return p; } return null; };
 
 async function loadIndex() {
   try {
     const r = await fetch('/data/index.json', { cache: 'no-cache' });
     if (!r.ok) throw new Error(r.status);
     index = await r.json();
-  } catch {
-    $('#noData').hidden = false;
-    return;
-  }
+  } catch { $('#noData').hidden = false; return; }
   $('#filters').hidden = false;
   $('#results').hidden = false;
   $('#dataNote').textContent = `Library updated ${index.generated}`;
@@ -103,101 +468,84 @@ async function loadIndex() {
   if (saved.lens) $$('#lenChips input').forEach(c => { c.checked = saved.lens.includes(c.value); });
   await pickOpening(start.key, saved.variation);
 }
-
 function fillOpenings(q) {
-  const term = q.trim().toLowerCase();
-  const keep = F.opening.value;
+  const term = q.trim().toLowerCase(), keep = F.opening.value;
   F.opening.innerHTML = '';
-  for (const o of index.openings) {
-    if (term && !o.name.toLowerCase().includes(term)) continue;
-    const opt = new Option(`${o.name} (${o.count})`, o.key);
-    F.opening.add(opt);
-  }
+  for (const o of index.openings) if (!term || o.name.toLowerCase().includes(term)) F.opening.add(new Option(`${o.name} (${o.count})`, o.key));
   if ([...F.opening.options].some(o => o.value === keep)) F.opening.value = keep;
 }
-
 async function pickOpening(key, variation = 'all') {
-  if (!cache.has(key)) {
-    const r = await fetch(`/data/o/${key}.json`);
-    cache.set(key, await r.json());
-  }
+  if (!cache.has(key)) { const r = await fetch(`/data/o/${key}.json`); cache.set(key, await r.json()); }
   current = cache.get(key);
   F.variation.innerHTML = '';
   F.variation.add(new Option('All variations', 'all'));
   current.variations.forEach((v, i) => F.variation.add(new Option(`${v.name} (${v.count})`, String(i))));
   F.variation.value = [...F.variation.options].some(o => o.value === String(variation)) ? String(variation) : 'all';
-  render();
+  renderList();
 }
-
 function readFilters() {
   let vMin = +F.visMin.value, vMax = +F.visMax.value, rMin = +F.ratMin.value, rMax = +F.ratMax.value;
   if (vMin > vMax) [vMin, vMax] = [vMax, vMin];
   if (rMin > rMax) [rMin, rMax] = [rMax, rMin];
-  const lens = $$('#lenChips input').filter(c => c.checked).map(c => c.value);
-  return { vMin, vMax, rMin, rMax, lens, variation: F.variation.value };
+  return { vMin, vMax, rMin, rMax, lens: $$('#lenChips input').filter(c => c.checked).map(c => c.value), variation: F.variation.value };
 }
-
-function render() {
+function currentMatches() {
+  if (!current) return [];
+  const f = readFilters();
+  return current.puzzles.filter(p => {
+    const mb = movesBefore(p), sl = Math.min(4, solutionLen(p));
+    return p[3] >= f.rMin && p[3] <= f.rMax && mb >= f.vMin && (f.vMax >= 20 || mb <= f.vMax)
+      && f.lens.includes(String(sl)) && (f.variation === 'all' || String(p[6]) === f.variation);
+  });
+}
+function puzzleItem(p, doneInfo) {
+  const li = document.createElement('li');
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.setAttribute('aria-current', String(p[0] === selectedId));
+  const r = document.createElement('span'); r.className = 'r'; r.textContent = p[3];
+  const meta = document.createElement('span'); meta.className = 'meta';
+  const vName = p[6] >= 0 ? current.variations[p[6]].name : current.name;
+  meta.textContent = `${vName} · ${movesBefore(p)} moves in · ${solutionLen(p)} to find`;
+  const end = document.createElement('span');
+  if (doneInfo) { end.className = 'tick'; end.textContent = doneInfo.revealed ? 'shown' : '✓'; }
+  else {
+    const a = document.createElement('a');
+    a.href = `https://lichess.org/training/${encodeURIComponent(p[0])}`; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Lichess';
+    a.addEventListener('click', e => e.stopPropagation());
+    end.append(a);
+  }
+  b.append(r, meta, end);
+  b.addEventListener('click', () => openPuzzle(p));
+  li.append(b);
+  return li;
+}
+function renderList() {
   if (!current) return;
   const f = readFilters();
   $('#visVal').textContent = f.vMax >= 20 ? `${f.vMin} to 20+` : `${f.vMin} to ${f.vMax}`;
   $('#ratVal').textContent = `${f.rMin} to ${f.rMax}`;
   store.set('filters', { opening: F.opening.value, variation: f.variation, visMin: F.visMin.value, visMax: F.visMax.value, ratMin: F.ratMin.value, ratMax: F.ratMax.value, lens: f.lens });
-
-  const matches = current.puzzles.filter(p => {
-    const mb = movesBefore(p), sl = Math.min(4, solutionLen(p));
-    return p[3] >= f.rMin && p[3] <= f.rMax
-      && mb >= f.vMin && (f.vMax >= 20 || mb <= f.vMax)
-      && f.lens.includes(String(sl))
-      && (f.variation === 'all' || String(p[6]) === f.variation);
-  });
-  $('#matchCount').textContent = `${matches.length.toLocaleString()} puzzle${matches.length === 1 ? '' : 's'}`;
+  const done = store.get('done', {});
+  const matches = currentMatches();
+  const todo = matches.filter(p => !done[p[0]]), finished = matches.filter(p => done[p[0]]);
+  $('#matchCount').textContent = `${todo.length.toLocaleString()} to do`;
   const list = $('#list');
-  list.replaceChildren(...matches.slice(0, 50).map(p => {
-    const li = document.createElement('li');
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.setAttribute('aria-current', String(p[0] === selectedId));
-    const r = document.createElement('span'); r.className = 'r'; r.textContent = p[3];
-    const meta = document.createElement('span'); meta.className = 'meta';
-    const vName = p[6] >= 0 ? current.variations[p[6]].name : current.name;
-    const sl = solutionLen(p);
-    meta.textContent = `${vName} · ${movesBefore(p)} moves in · ${sl} to find`;
-    const a = document.createElement('a');
-    a.href = `https://lichess.org/training/${encodeURIComponent(p[0])}`;
-    a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Lichess';
-    a.addEventListener('click', e => e.stopPropagation());
-    b.append(r, meta, a);
-    b.addEventListener('click', () => { selectPuzzle(p); render(); });
-    li.append(b);
-    return li;
-  }));
-  if (matches.length > 50) {
-    const li = document.createElement('li'); li.className = 'muted'; li.textContent = `Showing 50 of ${matches.length.toLocaleString()}.`;
-    list.append(li);
-  }
-  if (!matches.some(p => p[0] === selectedId) && matches[0]) selectPuzzle(matches[0]);
+  list.replaceChildren(...todo.slice(0, 50).map(p => puzzleItem(p)));
+  if (todo.length > 50) { const li = document.createElement('li'); li.className = 'muted'; li.textContent = `Showing 50 of ${todo.length.toLocaleString()}.`; list.append(li); }
+  $('#doneSummary').textContent = `Completed (${finished.length})`;
+  finished.sort((a, b) => done[b[0]].at - done[a[0]].at);
+  $('#doneList').replaceChildren(...finished.slice(0, 100).map(p => puzzleItem(p, done[p[0]])));
+  if (!pz && todo[0]) openPuzzle(todo[0]);
 }
-
-// Show the puzzle's starting position: the opponent's first move is played and highlighted,
-// with the board turned to the solver's side.
-function selectPuzzle(p) {
-  selectedId = p[0];
-  const g = new Chess(p[1]);
-  const first = p[2].split(' ')[0];
-  g.move({ from: first.slice(0, 2), to: first.slice(2, 4), promotion: first[4] });
-  setBoard('puzzles', { fen: g.fen(), lastMove: [first.slice(0, 2), first.slice(2, 4)], orientation: g.turn() === 'w' ? 'white' : 'black', check: g.inCheck() });
-}
-
 F.search.addEventListener('input', () => fillOpenings(F.search.value));
 F.opening.addEventListener('change', () => F.opening.value && pickOpening(F.opening.value));
-F.variation.addEventListener('change', render);
-for (const k of ['visMin', 'visMax', 'ratMin', 'ratMax']) F[k].addEventListener('input', render);
-$('#lenChips').addEventListener('change', render);
-$$('[data-preset]').forEach(b => b.addEventListener('click', () => {
-  const [lo, hi] = b.dataset.preset.split('-');
-  F.ratMin.value = lo; F.ratMax.value = hi; render();
-}));
+F.variation.addEventListener('change', renderList);
+for (const k of ['visMin', 'visMax', 'ratMin', 'ratMax']) F[k].addEventListener('input', renderList);
+$('#lenChips').addEventListener('change', renderList);
+$$('[data-preset]').forEach(b => b.addEventListener('click', () => { const [lo, hi] = b.dataset.preset.split('-'); F.ratMin.value = lo; F.ratMax.value = hi; renderList(); }));
 $('#filters').addEventListener('submit', e => e.preventDefault());
 
+buildGrid();
+showTab(store.get('tab', 'puzzles'));
 loadIndex();

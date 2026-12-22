@@ -33,67 +33,80 @@
 <main>
   <!-- PUZZLES -->
   <section class="panel" id="panel-puzzles" role="tabpanel" aria-labelledby="tab-puzzles">
-    <div class="board-col">
-      <div class="board-wrap" data-board="puzzles" hidden><div class="board"></div></div>
-      <p class="board-off" data-boardoff="puzzles">Board hidden. Turn on <b>Show board</b> to see the position.</p>
+    <div class="nav-row">
+      <button type="button" class="btn" id="pzPrev">‹ Previous</button>
+      <button type="button" class="btn" id="pzLast">Last move</button>
+      <button type="button" class="btn" id="pzNext">Next ›</button>
     </div>
-    <div class="side-col">
-      <div class="nav-row">
-        <button type="button" class="btn" disabled title="Arrives in Phase 2">‹ Previous</button>
-        <button type="button" class="btn" disabled title="Arrives in Phase 2">Last move</button>
-        <button type="button" class="btn" disabled title="Arrives in Phase 2">Next ›</button>
+    <div class="stage" id="pzStage">
+      <div class="board-wrap has-eval" data-board="puzzles" hidden><div class="evalbar" id="evalBar" title="Evaluation"><div class="fill"></div><span class="lbl"></span></div><div class="board"></div></div>
+      <div class="notation" id="pzNotation" aria-live="polite"><p class="muted">Pick a puzzle from the list to start.</p></div>
+    </div>
+    <p class="status" id="pzStatus" aria-live="polite"></p>
+    <div class="card grid-card" id="pzGridCard">
+      <div class="grid-head"><span class="pick" id="pzPick">Choose a piece, a letter and a number</span><button type="button" class="link-btn" id="pzClear">Clear</button></div>
+      <div class="move-grid" id="pzGrid" role="group" aria-label="Move input">
+        <div class="col" data-col="piece" role="radiogroup" aria-label="Piece"></div>
+        <div class="col" data-col="file" role="radiogroup" aria-label="Letter"></div>
+        <div class="col" data-col="rank" role="radiogroup" aria-label="Number"></div>
       </div>
-      <label class="switch"><input type="checkbox" data-show="puzzles"><span></span>Show board</label>
+      <div class="choice" id="pzChoice" hidden></div>
+      <div class="grid-foot"><button type="button" class="link-btn" id="pzReveal">Show solution</button></div>
+    </div>
+    <label class="switch"><input type="checkbox" data-show="puzzles"><span></span>Show board</label>
 
-      <div class="card" id="noData" hidden>
-        <h2>Puzzle library not imported yet</h2>
-        <p>On GitHub, open this repo's <b>Actions</b> tab, choose <b>Import Lichess puzzles</b>, then click <b>Run workflow</b>. It takes a few minutes; Vercel redeploys with the puzzles when it finishes.</p>
-      </div>
+    <div class="card" id="noData" hidden>
+      <h2>Puzzle library not imported yet</h2>
+      <p>On GitHub, open this repo's <b>Actions</b> tab, choose <b>Import Lichess puzzles</b>, then click <b>Run workflow</b>. It takes a few minutes; Vercel redeploys with the puzzles when it finishes.</p>
+    </div>
 
-      <form class="card filters" id="filters" hidden>
-        <h2>Find puzzles</h2>
-        <label class="field">Opening
-          <input type="search" id="openingSearch" placeholder="Search openings" autocomplete="off">
-          <select id="opening" size="6" aria-label="Opening"></select>
-        </label>
-        <label class="field">Variation
-          <select id="variation"><option value="all">All variations</option></select>
-        </label>
-        <fieldset class="field">
-          <legend>Moves to visualize <span class="val" id="visVal"></span></legend>
-          <div class="range2">
-            <input type="range" id="visMin" min="1" max="20" value="1" aria-label="Fewest moves before the puzzle">
-            <input type="range" id="visMax" min="1" max="20" value="20" aria-label="Most moves before the puzzle">
-          </div>
-        </fieldset>
-        <fieldset class="field">
-          <legend>Solution length</legend>
-          <div class="chips" id="lenChips">
-            <label><input type="checkbox" value="1" checked><span>1 move</span></label>
-            <label><input type="checkbox" value="2" checked><span>2</span></label>
-            <label><input type="checkbox" value="3" checked><span>3</span></label>
-            <label><input type="checkbox" value="4" checked><span>4+</span></label>
-          </div>
-        </fieldset>
-        <fieldset class="field">
-          <legend>Difficulty <span class="val" id="ratVal"></span></legend>
-          <div class="chips presets">
-            <button type="button" data-preset="400-1199">Easy</button>
-            <button type="button" data-preset="1200-1799">Medium</button>
-            <button type="button" data-preset="1800-3200">Hard</button>
-            <button type="button" data-preset="400-3200">Any</button>
-          </div>
-          <div class="range2">
-            <input type="range" id="ratMin" min="400" max="3200" step="50" value="400" aria-label="Lowest rating">
-            <input type="range" id="ratMax" min="400" max="3200" step="50" value="3200" aria-label="Highest rating">
-          </div>
-        </fieldset>
-      </form>
+    <form class="card filters" id="filters" hidden>
+      <h2>Find puzzles</h2>
+      <label class="field">Opening
+        <input type="search" id="openingSearch" placeholder="Search openings" autocomplete="off">
+        <select id="opening" size="6" aria-label="Opening"></select>
+      </label>
+      <label class="field">Variation
+        <select id="variation"><option value="all">All variations</option></select>
+      </label>
+      <fieldset class="field">
+        <legend>Moves to visualize <span class="val" id="visVal"></span></legend>
+        <div class="range2">
+          <input type="range" id="visMin" min="1" max="20" value="1" aria-label="Fewest moves before the puzzle">
+          <input type="range" id="visMax" min="1" max="20" value="20" aria-label="Most moves before the puzzle">
+        </div>
+      </fieldset>
+      <fieldset class="field">
+        <legend>Solution length</legend>
+        <div class="chips" id="lenChips">
+          <label><input type="checkbox" value="1" checked><span>1 move</span></label>
+          <label><input type="checkbox" value="2" checked><span>2</span></label>
+          <label><input type="checkbox" value="3" checked><span>3</span></label>
+          <label><input type="checkbox" value="4" checked><span>4+</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="field">
+        <legend>Difficulty <span class="val" id="ratVal"></span></legend>
+        <div class="chips presets">
+          <button type="button" data-preset="400-1199">Easy</button>
+          <button type="button" data-preset="1200-1799">Medium</button>
+          <button type="button" data-preset="1800-3200">Hard</button>
+          <button type="button" data-preset="400-3200">Any</button>
+        </div>
+        <div class="range2">
+          <input type="range" id="ratMin" min="400" max="3200" step="50" value="400" aria-label="Lowest rating">
+          <input type="range" id="ratMax" min="400" max="3200" step="50" value="3200" aria-label="Highest rating">
+        </div>
+      </fieldset>
+    </form>
 
-      <div class="card" id="results" hidden>
-        <div class="results-head"><h2 id="matchCount">0 puzzles</h2><span class="muted" id="dataNote"></span></div>
-        <ol class="list" id="list"></ol>
-      </div>
+    <div class="card" id="results" hidden>
+      <div class="results-head"><h2 id="matchCount">0 puzzles</h2><span class="muted" id="dataNote"></span></div>
+      <ol class="list" id="list"></ol>
+      <details class="done" id="doneBox">
+        <summary id="doneSummary">Completed (0)</summary>
+        <ol class="list" id="doneList"></ol>
+      </details>
     </div>
   </section>
 
