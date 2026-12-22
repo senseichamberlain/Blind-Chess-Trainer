@@ -9,7 +9,7 @@ const pieceName = c => PIECES.find(p => p[0] === c)[1];
 const uciOf = m => m.from + m.to + (m.promotion || '');
 const colorOf = fen => (fen.split(' ')[1] === 'w' ? 'white' : 'black');
 
-export function initPlay({ $, $$, store, setBoard, isActive, isShown, legalDests }) {
+export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
   let engine = null;
   let game = new Chess();        // the real game
   let view = 0;                  // ply being viewed (0 = start); game.history().length = latest
@@ -94,8 +94,7 @@ export function initPlay({ $, $$, store, setBoard, isActive, isShown, legalDests
       p.textContent = you === 'white' ? 'Make your first move with the grid below.' : 'The computer is about to make the first move.';
       box.replaceChildren(p); return;
     }
-    // One row per move number. With the board hidden the newest row goes on top,
-    // so the latest moves stay in view right above the input grid.
+    // One row per move number, newest row on top, so the latest moves stay in view.
     const rows = [];
     const cell = (cls, content) => { const d = document.createElement('div'); d.className = cls; if (content != null) d.append(content); rows.at(-1).push(d); };
     hist.forEach((m, i) => {
@@ -108,13 +107,10 @@ export function initPlay({ $, $$, store, setBoard, isActive, isShown, legalDests
       else { if (i === 0) { rows.push([]); cell('idx', '1'); cell('mv dots', '…'); } cell('mv', b); }
     });
     if (hist[hist.length - 1].color === 'w') cell('mv', '');
-    const newestFirst = !isShown();
-    const grid = document.createElement('div'); grid.className = 'mv-grid' + (newestFirst ? ' newest-first' : '');
-    (newestFirst ? rows.reverse() : rows).forEach(r => grid.append(...r));
+    const grid = document.createElement('div'); grid.className = 'mv-grid newest-first';
+    rows.reverse().forEach(r => grid.append(...r));
     box.replaceChildren(grid);
-    const cur = box.querySelector('.cur');
-    if (newestFirst) box.scrollTop = 0;
-    else if (cur && box.scrollHeight > box.clientHeight) box.scrollTop = cur.offsetTop - box.clientHeight / 2;
+    box.scrollTop = 0;
   }
 
   /* ---------- Game flow ---------- */

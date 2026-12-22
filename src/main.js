@@ -92,7 +92,6 @@ $$('[data-show]').forEach(input => {
     const stage = $('#panel-' + name + ' .stage');
     if (stage) stage.classList.toggle('with-board', input.checked);
     if (input.checked) requestAnimationFrame(() => ensureBoard(name).redrawAll());
-    if (name === 'play') play?.redraw();
     if (name === 'puzzles') { if (input.checked && pz) pz.usedBoard = true; if (pz && !pz.loading) renderNotation(); updateEval(); }
   };
   input.checked = store.get('show.' + name, false);
@@ -644,7 +643,7 @@ $('#lenChips').addEventListener('change', renderList);
 $$('[data-preset]').forEach(b => b.addEventListener('click', () => { const [lo, hi] = b.dataset.preset.split('-'); F.ratMin.value = lo; F.ratMax.value = hi; renderList(); }));
 $('#filters').addEventListener('submit', e => e.preventDefault());
 
-play = initPlay({ $, $$, store, setBoard, legalDests, isActive: () => activeTab === 'play', isShown: () => !!shown.play });
+play = initPlay({ $, $$, store, setBoard, legalDests, isActive: () => activeTab === 'play' });
 buildGrid();
 showTab(store.get('tab', 'puzzles'));
 loadIndex();
