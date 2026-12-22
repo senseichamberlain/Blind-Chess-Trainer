@@ -126,10 +126,10 @@ main{flex:1;width:100%;margin:0 auto;padding:16px}
 .foot{text-align:center;font-size:13px;color:var(--muted);padding:12px 16px 20px}
 
 /* ---------- Puzzles panel (Phase 2) ---------- */
-#panel-puzzles{align-items:start}
-[data-layout="desktop"] #panel-puzzles{grid-template-columns:minmax(0,1fr) minmax(320px,400px)}
-[data-layout="desktop"] #panel-puzzles>*{grid-column:2}
-[data-layout="desktop"] #panel-puzzles>.stage{grid-column:1;grid-row:1 / span 20;position:sticky;top:84px}
+#panel-puzzles,#panel-play{align-items:start}
+[data-layout="desktop"] #panel-puzzles,[data-layout="desktop"] #panel-play{grid-template-columns:minmax(0,1fr) minmax(320px,400px)}
+[data-layout="desktop"] #panel-puzzles>*,[data-layout="desktop"] #panel-play>*{grid-column:2}
+[data-layout="desktop"] #panel-puzzles>.stage,[data-layout="desktop"] #panel-play>.stage{grid-column:1;grid-row:1 / span 20;position:sticky;top:84px}
 
 /* Stage: the board's spot. Board off: notation fills it. Board on: notation beside (desktop) or under (mobile). */
 .stage{display:grid;gap:16px;align-items:start}
@@ -257,3 +257,21 @@ main{flex:1;width:100%;margin:0 auto;padding:16px}
 /* File letters: one per square, tucked into each bottom square's lower-right corner (like Lichess) */
 .cg-wrap coords.files{left:0;bottom:0;width:100%;height:auto;text-align:right}
 .cg-wrap coords.files coord{flex:0 0 12.5%;padding:0 .35em .15em 0;line-height:1}
+/* Play: computer's move banner */
+.last-move{align-items:center}
+.lm-text{display:grid;gap:2px;min-width:0}
+.lm-san{font-size:clamp(40px,7vw,56px);font-weight:700}
+.lm-words{font-size:15px;opacity:.85;min-height:1.2em}
+.lm-speak{flex:none;width:52px;height:52px;border-radius:50%;border:2px solid currentColor;background:none;color:inherit;display:grid;place-items:center;cursor:pointer}
+.lm-speak:disabled{opacity:.35;cursor:default}
+.last-move.thinking .lm-san{opacity:.35}
+.last-move.pop{animation:lmPop .5s ease-out}
+@keyframes lmPop{0%{transform:scale(.96);box-shadow:0 0 0 0 var(--brass)}40%{transform:scale(1.02);box-shadow:0 0 0 6px color-mix(in srgb,var(--brass) 50%,transparent)}100%{transform:none;box-shadow:0 0 0 0 transparent}}
+#plSetup{display:grid;gap:16px}
+#plSetup h2{margin:0}
+.range1{width:100%;accent-color:var(--brass)}
+.range-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.fine{font-size:12px;color:var(--muted);margin:0}
+[data-layout="desktop"] #plStage.with-board{grid-template-columns:minmax(0,1fr) 270px}
+#plStage.with-board .nav-row .btn{padding:6px 8px;font-size:14px;white-space:nowrap}

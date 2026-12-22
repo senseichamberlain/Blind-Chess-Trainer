@@ -4,12 +4,12 @@ Blindfold chess training in the browser: opening puzzles from Lichess, play agai
 
 ## Build phases
 1. **App shell (done):** tabs, layouts, Lichess-style board, puzzle import and filters
-2. **Puzzles (done):** game moves from the Lichess API, Piece / Letter / Number input grid, click or drag on the board, answer checking, Previous · Last move · Next, completed list, sidelines for both sides, eval bar (Stockfish.js, shown after solving)
-3. Play vs computer: Stockfish.js with an Elo slider
+2. **Puzzles (done):** game moves from the Lichess API, Piece / Letter / Number input grid, click or drag on the board, answer checking, hints, read-aloud speaker, completed list, Any Opening mix, sidelines from the board, eval bar (Stockfish.js, shown after solving)
+3. **Play vs computer (done):** Stockfish.js with an Elo slider (600–3000; Stockfish's own Elo limiter from 1320, Skill Level with a shallow search below), White / Black / Random, big computer's-move banner with speaker, Previous · Last move · Next, take back, game saved on the device
 4. Color drill, voice input, read-aloud (Edge Ava / Azure), offline install
 
 ## Puzzle library
-`scripts/build-puzzles.mjs` reads the [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0), keeps puzzles tagged `opening`, and writes `public/data/index.json` plus one file per opening in `public/data/o/`. The **Import Lichess puzzles** GitHub Action runs it on the 3rd of each month, or any time from the Actions tab → *Run workflow*, and commits the result; Vercel redeploys automatically.
+`scripts/build-puzzles.mjs` reads the [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0), keeps puzzles tagged `opening`, and writes `public/data/index.json` plus one file per opening in `public/data/o/`; `scripts/build-any.mjs` then builds `public/data/any.json` (the 100 most-played puzzles from every opening) for the Any Opening choice. The **Import Lichess puzzles** GitHub Action runs it on the 3rd of each month, or any time from the Actions tab → *Run workflow*, and commits the result; Vercel redeploys automatically.
 
 ## Development
 ```

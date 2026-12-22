@@ -119,20 +119,51 @@
 
   <!-- PLAY -->
   <section class="panel" id="panel-play" role="tabpanel" aria-labelledby="tab-play" hidden>
-    <div class="board-col">
+    <label class="switch top-switch"><input type="checkbox" data-show="play"><span></span>Show board</label>
+    <div class="stage" id="plStage">
       <div class="board-wrap" data-board="play" hidden><div class="board"></div></div>
-      <p class="board-off" data-boardoff="play">Board hidden. Turn on <b>Show board</b> to see the game.</p>
-    </div>
-    <div class="side-col">
-      <label class="switch"><input type="checkbox" data-show="play"><span></span>Show board</label>
-      <div class="nav-row">
-        <button type="button" class="btn" id="playPrev" disabled title="Arrives in Phase 3">‹ Previous</button>
-        <button type="button" class="btn" id="playLast" disabled title="Arrives in Phase 3">Last move</button>
-        <button type="button" class="btn" id="playNext" disabled title="Arrives in Phase 3">Next ›</button>
+      <div class="note-col">
+        <div class="last-move" id="plLastMove" aria-live="polite">
+          <div class="lm-text"><span class="lm-label" id="plLmLabel">Computer's move</span><span class="lm-san" id="plLmSan">–</span><span class="lm-words" id="plLmWords"></span></div>
+          <button type="button" class="lm-speak" id="plSpeak" aria-label="Read the computer's move aloud" title="Read the computer's move aloud"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+        </div>
+        <div class="nav-row">
+          <button type="button" class="btn" id="plPrev">‹ Previous</button>
+          <button type="button" class="btn" id="plLast">Last move</button>
+          <button type="button" class="btn" id="plNext">Next ›</button>
+        </div>
+        <p class="status" id="plStatus" aria-live="polite"></p>
+        <div class="notation" id="plNotation"></div>
       </div>
-      <div class="last-move" aria-live="polite"><span class="lm-label">Computer's move</span><span class="lm-san">–</span></div>
-      <div class="card"><h2>Play vs computer</h2><p>Stockfish at the Elo you choose arrives in Phase 3. The computer's latest move will show in the banner above, in large type, and stay there until you move.</p></div>
     </div>
+    <div class="card grid-card" id="plGridCard">
+      <div class="grid-head"><span class="pick" id="plPick">Choose a piece, a letter and a number</span><button type="button" class="link-btn" id="plClear">Clear</button></div>
+      <div class="move-grid" id="plGrid" role="group" aria-label="Move input">
+        <div class="col" data-col="piece" role="radiogroup" aria-label="Piece"></div>
+        <div class="col" data-col="file" role="radiogroup" aria-label="Letter"></div>
+        <div class="col" data-col="rank" role="radiogroup" aria-label="Number"></div>
+      </div>
+      <div class="choice" id="plChoice" hidden></div>
+      <div class="grid-foot"><button type="button" class="link-btn" id="plTakeback">Take back</button></div>
+    </div>
+    <form class="card" id="plSetup" onsubmit="return false">
+      <h2>New game</h2>
+      <fieldset class="field">
+        <legend>Computer strength <span class="val">Elo <span id="plEloVal"></span></span></legend>
+        <input type="range" class="range1" id="plElo" min="600" max="3000" step="50" value="1500" aria-label="Computer Elo">
+        <div class="range-ends"><span>600</span><span>3000</span></div>
+      </fieldset>
+      <fieldset class="field">
+        <legend>You play</legend>
+        <div class="chips" id="plSide">
+          <label><input type="radio" name="plSide" value="white" checked><span>White</span></label>
+          <label><input type="radio" name="plSide" value="black"><span>Black</span></label>
+          <label><input type="radio" name="plSide" value="random"><span>Random</span></label>
+        </div>
+      </fieldset>
+      <button type="button" class="btn primary" id="plNew">Start new game</button>
+      <p class="fine">Engine: Stockfish.js (public web build of Stockfish), running in your browser.</p>
+    </form>
   </section>
 
   <!-- COLOR -->

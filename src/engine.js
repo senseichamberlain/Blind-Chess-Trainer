@@ -17,7 +17,7 @@ export class Engine {
   onLine(line) {
     if (line === 'readyok') {
       this.ready = true;
-      if (this.queue) { const q = this.queue; this.queue = null; this.analyse(...q); }
+      if (this.queue) { const q = this.queue; this.queue = null; q(); }
       return;
     }
     if (!this.listener) return;
@@ -35,12 +35,23 @@ export class Engine {
 
   /** Analyse a position; onInfo receives updates until { done: true }. */
   analyse(fen, depth, onInfo) {
-    if (!this.ready) { this.queue = [fen, depth, onInfo]; return; }
+    if (!this.ready) { this.queue = () => this.analyse(fen, depth, onInfo); return; }
     this.worker.postMessage('stop');
     this.turn = fen.split(' ')[1];
     this.listener = onInfo;
     this.worker.postMessage('position fen ' + fen);
     this.worker.postMessage('go depth ' + depth);
+  }
+
+  /** Pick a move: opts are UCI options ([name, value] pairs), go is the search command. */
+  bestMove(fen, opts, go, onMove) {
+    if (!this.ready) { this.queue = () => this.bestMove(fen, opts, go, onMove); return; }
+    this.worker.postMessage('stop');
+    this.turn = fen.split(' ')[1];
+    for (const [k, v] of opts) this.worker.postMessage(`setoption name ${k} value ${v}`);
+    this.listener = info => { if (info.done) { this.listener = null; onMove(info.bestmove); } };
+    this.worker.postMessage('position fen ' + fen);
+    this.worker.postMessage(go);
   }
 
   stop() { this.listener = null; this.worker.postMessage('stop'); }

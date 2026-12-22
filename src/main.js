@@ -2,6 +2,7 @@ import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
 import { sanToWords, speak, canSpeak } from './speech.js';
 import { Engine, winShare, evalLabel } from './engine.js';
+import { initPlay } from './play.js';
 import 'chessground/assets/chessground.base.css';
 import 'chessground/assets/chessground.brown.css';
 import 'chessground/assets/chessground.cburnett.css';
@@ -23,6 +24,7 @@ const boardState = { puzzles: { fen: START }, play: { fen: START }, color: { fen
 const shown = {};
 let pz = null;                       // the open puzzle
 let engine = null, evalTimer = 0;    // Stockfish worker, started on first use
+let play = null;                     // Play vs computer (src/play.js)
 
 /* ---------- Layout toggle (top right) ---------- */
 const root = document.documentElement;
@@ -78,6 +80,7 @@ function setBoard(name, cfg) {
 }
 function onBoardMove(name, from, to) {
   if (name === 'puzzles') puzzleBoardMove(from, to);
+  else if (name === 'play') play?.boardMove(from, to);
 }
 $$('[data-show]').forEach(input => {
   const name = input.dataset.show;
@@ -640,6 +643,7 @@ $('#lenChips').addEventListener('change', renderList);
 $$('[data-preset]').forEach(b => b.addEventListener('click', () => { const [lo, hi] = b.dataset.preset.split('-'); F.ratMin.value = lo; F.ratMax.value = hi; renderList(); }));
 $('#filters').addEventListener('submit', e => e.preventDefault());
 
+play = initPlay({ $, $$, store, setBoard, legalDests, isActive: () => activeTab === 'play' });
 buildGrid();
 showTab(store.get('tab', 'puzzles'));
 loadIndex();
