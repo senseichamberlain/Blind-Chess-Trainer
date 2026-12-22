@@ -360,6 +360,7 @@ function updateNextBtn() {
   b.textContent = finished ? 'Next Puzzle ›' : pz && !pz.loading ? `${pz.solverColor === 'white' ? 'White' : 'Black'} To Move` : 'Loading…';
   b.disabled = !finished;
   b.classList.toggle('to-move', !finished);
+  b.classList.toggle('black-move', !finished && !!pz && !pz.loading && pz.solverColor === 'black');
   $('#pzSkip').hidden = finished || !pz;
   $('#pzHint').hidden = finished || !pz || pz.loading;
 }
