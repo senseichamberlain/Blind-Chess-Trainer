@@ -21,6 +21,7 @@ jobs:
         run: |
           set -o pipefail
           curl -sSfL https://database.lichess.org/lichess_db_puzzle.csv.zst | zstd -dc | node scripts/build-puzzles.mjs
+          node scripts/build-any.mjs
       - name: Commit the updated puzzle library
         run: |
           git config user.name "github-actions[bot]"

@@ -161,7 +161,7 @@ async function openPuzzle(p) {
   const myId = ++openSeq;
   selectedId = p[0];
   const sol = p[2].split(' ');
-  const opening = current ? (p[6] >= 0 ? `${current.name}: ${current.variations[p[6]].name}` : current.name) : '';
+  const opening = !current ? '' : current.any ? current.variations[p[6]].name : p[6] >= 0 ? `${current.name}: ${current.variations[p[6]].name}` : current.name;
   pz = { p, sol, opening, step: 1, solved: false, revealed: false, mistakes: 0, usedBoard: !!shown.puzzles, loading: true, fallback: false };
   renderList();
   updateNextBtn();
@@ -402,11 +402,8 @@ function flashPick(kind) {
   btns.forEach(b => { b.classList.remove('flash-ok', 'flash-bad'); void b.offsetWidth; b.classList.add(`flash-${kind}`); });
   setTimeout(() => btns.forEach(b => b.classList.remove(`flash-${kind}`)), 700);
 }
-// Solved: a checkmark draws itself over the notation and the grid lights up green.
+// Solved: a checkmark draws itself over the notation.
 function celebrate() {
-  const grid = $('#pzGrid');
-  grid.classList.remove('solved'); void grid.offsetWidth; grid.classList.add('solved');
-  setTimeout(() => grid.classList.remove('solved'), 1600);
   const col = $('#pzNotation').parentElement, note = $('#pzNotation');
   col.querySelector('.solved-check')?.remove();
   const o = document.createElement('div');
@@ -529,6 +526,7 @@ const F = {
   visMin: $('#visMin'), visMax: $('#visMax'), ratMin: $('#ratMin'), ratMax: $('#ratMax'),
 };
 let index = null, current = null;
+const ANY = '__any';
 const cache = new Map();
 const saved = store.get('filters', {});
 const movesBefore = p => Math.ceil(p[5] / 2);
@@ -544,7 +542,7 @@ async function loadIndex() {
   $('#results').hidden = false;
   $('#dataNote').textContent = `Library updated ${index.generated}`;
   fillOpenings('');
-  const start = index.openings.find(o => o.key === saved.opening) || index.openings[0];
+  const start = saved.opening === ANY ? { key: ANY } : index.openings.find(o => o.key === saved.opening) || index.openings[0];
   F.opening.value = start.key;
   for (const k of ['visMin', 'visMax', 'ratMin', 'ratMax']) if (saved[k]) F[k].value = saved[k];
   if (saved.lens) $$('#lenChips input').forEach(c => { c.checked = saved.lens.includes(c.value); });
@@ -553,15 +551,17 @@ async function loadIndex() {
 function fillOpenings(q) {
   const term = q.trim().toLowerCase(), keep = F.opening.value;
   F.opening.innerHTML = '';
+  if (!term || 'any opening'.includes(term)) F.opening.add(new Option('Any Opening', ANY));
   for (const o of index.openings) if (!term || o.name.toLowerCase().includes(term)) F.opening.add(new Option(`${o.name} (${o.count})`, o.key));
   if ([...F.opening.options].some(o => o.value === keep)) F.opening.value = keep;
 }
 async function pickOpening(key, variation = 'all') {
-  if (!cache.has(key)) { const r = await fetch(`/data/o/${key}.json`); cache.set(key, await r.json()); }
+  if (!cache.has(key)) { const r = await fetch(key === ANY ? '/data/any.json' : `/data/o/${key}.json`); cache.set(key, await r.json()); }
   current = cache.get(key);
   F.variation.innerHTML = '';
   F.variation.add(new Option('All variations', 'all'));
-  current.variations.forEach((v, i) => F.variation.add(new Option(`${v.name} (${v.count})`, String(i))));
+  F.variation.disabled = !!current.any;
+  if (!current.any) current.variations.forEach((v, i) => F.variation.add(new Option(`${v.name} (${v.count})`, String(i))));
   F.variation.value = [...F.variation.options].some(o => o.value === String(variation)) ? String(variation) : 'all';
   renderList();
 }

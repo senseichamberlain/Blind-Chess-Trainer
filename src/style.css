@@ -244,9 +244,6 @@ main{flex:1;width:100%;margin:0 auto;padding:16px}
 .move-grid button.flash-bad{animation:flashBad .7s}
 @keyframes flashOk{0%,60%{background:#3f9b4b;border-color:#3f9b4b;color:#fff}}
 @keyframes flashBad{0%,60%{background:#c4453c;border-color:#c4453c;color:#fff}}
-.move-grid.solved button{animation:flashOk 1.6s both}
-.move-grid.solved .col:nth-child(2) button{animation-delay:.08s}
-.move-grid.solved .col:nth-child(3) button{animation-delay:.16s}
 /* Solved checkmark over the notation */
 .solved-check{position:absolute;left:0;right:0;display:grid;place-items:center;pointer-events:none;background:color-mix(in srgb,var(--bg) 55%,transparent);border-radius:16px;animation:checkFade 1.9s both}
 .solved-check svg{width:min(140px,45%);aspect-ratio:1;fill:none;stroke:#3f9b4b;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;animation:checkPop .45s cubic-bezier(.3,1.6,.5,1) both}
