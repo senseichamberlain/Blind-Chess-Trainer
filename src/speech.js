@@ -100,7 +100,7 @@ const forEar = text => text.replace(/\bA\b/g, 'Ay');
 const forSpeech = t => t.replace(/\bA(?= (one|two|three|four|five|six|seven|eight)\b)/g, 'Ay');
 
 export async function speak(text) {
-  if (!text) { stop(); return; }
+  if (!text || localStorage.getItem('bct.volume') === 'false') { stop(); return; }
   text = forSpeech(text);
   text = forEar(text);
   const s = getVoiceSettings();

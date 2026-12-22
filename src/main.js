@@ -679,17 +679,23 @@ function onHeard(alts) {
   for (const c of ['piece', 'file', 'rank']) if (parsed[c]) pick[c] = parsed[c];
   syncGrid(); tryGridMove();
 }
-if (canListen()) {
-  micBtns.forEach(b => {
-    b.hidden = false;
-    b.addEventListener('click', () => (isListening() ? stopListening() : listen(onHeard, syncMic)));
-  });
-}
+if (canListen()) micBtns.forEach(b => b.addEventListener('click', () => (isListening() ? stopListening() : listen(onHeard, syncMic))));
 
 /* ======================================================================
-   Voice settings (header button): which voice reads moves, and how fast
+   Settings (cog, top right): volume, microphone, voice, hotkeys, reset
    ====================================================================== */
-const dlg = $('#voiceDlg');
+const dlg = $('#settingsDlg');
+const volumeOn = () => store.get('volume', true);
+const micOn = () => store.get('mic', true);
+const HK_DEFAULT = { read: '1', voice: '2', first: '3', last: '4' };
+let hotkeys = { ...HK_DEFAULT, ...store.get('hotkeys', {}) };
+let capturing = null;
+
+function applyMic() {
+  const show = canListen() && micOn();
+  micBtns.forEach(b => { b.hidden = !show; });
+  if (!show && isListening()) stopListening();
+}
 function fillVoices() {
   const s = getVoiceSettings(), sel = $('#voiceMode');
   const edge = browserVoices().some(v => /Ava/i.test(v.name) && /Microsoft/i.test(v.name) && /Online|Natural/i.test(v.name));
@@ -699,14 +705,20 @@ function fillVoices() {
   sel.replaceChildren(...opts.map(([v, l]) => new Option(l, v)));
   sel.value = s.mode === 'browser' ? 'browser:' + s.browserVoice : s.mode;
   if (!sel.value) sel.value = 'auto';
-  $('#sfxToggle').checked = sfxOn();
   $('#voiceRate').value = s.rate;
   $('#voiceRateVal').textContent = s.rate.toFixed(1) + '×';
   const now = { edge: 'Ava built into Edge (free)', azure: 'Ava from Azure', browser: 'this browser’s own voice' }[autoChoice()];
   $('#voiceNote').textContent = `Automatic uses Ava in Edge for free, otherwise Ava from Azure, otherwise this browser’s voice. Right now: ${now}.`;
-  $('#micNote').textContent = canListen()
-    ? 'Voice input: tap Voice above the grid, then say a move like “knight f6”, “e4” or “castle kingside”. On the Color tab, say “white” or “black”.'
-    : 'Voice input needs Chrome, Edge or Safari.';
+}
+const keyLabel = k => (k === ' ' ? 'Space' : k.length === 1 ? k.toUpperCase() : k);
+function fillSettings() {
+  $('#setVolume').checked = volumeOn();
+  $('#setMic').checked = micOn(); $('#setMic').disabled = !canListen();
+  $('#micNote').textContent = canListen() ? '' : '(needs Chrome, Edge or Safari)';
+  $$('#settingsDlg .switch .sw-lbl').forEach(l => { l.textContent = l.parentElement.querySelector('input').checked ? 'On' : 'Off'; });
+  $('#sfxToggle').checked = sfxOn();
+  $$('[data-hk]').forEach(b => { b.textContent = capturing === b.dataset.hk ? 'Press a key…' : keyLabel(hotkeys[b.dataset.hk]); b.classList.toggle('capturing', capturing === b.dataset.hk); });
+  fillVoices();
 }
 function saveVoice() {
   const v = $('#voiceMode').value, s = getVoiceSettings();
@@ -715,12 +727,52 @@ function saveVoice() {
   setVoiceSettings(s);
   $('#voiceRateVal').textContent = s.rate.toFixed(1) + '×';
 }
-$('#voiceBtn').addEventListener('click', () => { fillVoices(); dlg.showModal(); });
+$('#settingsBtn').addEventListener('click', () => { capturing = null; resetArmed = false; $('#resetData').textContent = 'Reset'; fillSettings(); dlg.showModal(); });
+$('#setVolume').addEventListener('change', e => { store.set('volume', e.target.checked); if (!e.target.checked) speak(''); fillSettings(); });
+$('#setMic').addEventListener('change', e => { store.set('mic', e.target.checked); applyMic(); fillSettings(); });
 $('#voiceMode').addEventListener('change', saveVoice);
 $('#voiceRate').addEventListener('input', saveVoice);
 $('#voiceTest').addEventListener('click', () => speak('Knight to F six'));
 $('#sfxToggle').addEventListener('change', e => { setSfx(e.target.checked); if (e.target.checked) success(); });
 onVoicesChanged(() => { if (dlg.open) fillVoices(); });
+
+// Hotkeys: click a key button, then press the new key (Esc cancels).
+$$('[data-hk]').forEach(b => b.addEventListener('click', () => { capturing = capturing === b.dataset.hk ? null : b.dataset.hk; fillSettings(); }));
+$('#hkDefaults').addEventListener('click', () => { hotkeys = { ...HK_DEFAULT }; store.set('hotkeys', hotkeys); capturing = null; fillSettings(); });
+dlg.addEventListener('keydown', e => {
+  if (!capturing) return;
+  e.preventDefault(); e.stopPropagation();
+  if (e.key !== 'Escape' && !['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key)) {
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    for (const [name, v] of Object.entries(hotkeys)) if (v === k && name !== capturing) hotkeys[name] = ''; // a key does one thing
+    hotkeys[capturing] = k; store.set('hotkeys', hotkeys);
+  }
+  capturing = null; fillSettings();
+});
+
+// Reset data: two taps, so it can't happen by accident.
+let resetArmed = false;
+$('#resetData').addEventListener('click', e => {
+  if (!resetArmed) { resetArmed = true; e.target.textContent = 'Tap again to confirm'; return; }
+  for (const k of ['done', 'game', 'colorStats']) try { localStorage.removeItem('bct.' + k); } catch {}
+  location.reload();
+});
+
+// What the hotkeys do on each tab.
+function mainLineEnd(n) { while (n.children[0]) n = n.children[0]; return n; }
+const actions = {
+  read: () => (activeTab === 'puzzles' ? $('#pzSpeak').click() : activeTab === 'play' ? play.readStep() : color.readSquare()),
+  voice: () => { const b = micBtns.find(x => !x.hidden); if (b) b.click(); },
+  first: () => { if (activeTab === 'puzzles' && pz && !pz.loading && pz.root.children[0]) goTo(pz.root.children[0]); else if (activeTab === 'play') play.first(); },
+  last: () => { if (activeTab === 'puzzles' && pz && !pz.loading) goTo(mainLineEnd(pz.root)); else if (activeTab === 'play') play.last(); },
+};
+addEventListener('keydown', e => {
+  if (dlg.open || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,select,textarea')) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  const name = Object.keys(hotkeys).find(n => hotkeys[n] && hotkeys[n] === k);
+  if (name) { e.preventDefault(); actions[name](); }
+});
+applyMic();
 
 /* ---------- Offline: cache the app so it opens without a connection ---------- */
 if ('serviceWorker' in navigator && location.hostname !== 'localhost') {

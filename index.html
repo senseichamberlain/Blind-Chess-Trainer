@@ -25,14 +25,13 @@
     <button role="tab" id="tab-play" aria-controls="panel-play" aria-selected="false">Play</button>
     <button role="tab" id="tab-color" aria-controls="panel-color" aria-selected="false">Color</button>
   </nav>
-  <button class="layout-toggle voice-btn" id="voiceBtn" type="button" aria-label="Voice settings" title="Voice settings">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-    <span>Voice</span>
-  </button>
   <button class="layout-toggle" id="layoutToggle" type="button" aria-label="Switch layout">
     <svg class="ic-desktop" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
     <svg class="ic-mobile" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>
     <span id="layoutLabel">Desktop</span>
+  </button>
+  <button class="layout-toggle cog" id="settingsBtn" type="button" aria-label="Settings" title="Settings">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
   </button>
 </header>
 
@@ -206,22 +205,29 @@
   </section>
 </main>
 
-<dialog class="dlg" id="voiceDlg" aria-labelledby="voiceDlgTitle">
+<dialog class="dlg" id="settingsDlg" aria-labelledby="settingsTitle">
   <form method="dialog">
-    <h2 id="voiceDlgTitle">Voice</h2>
-    <label class="field">Reading voice
-      <select id="voiceMode"></select>
-    </label>
-    <p class="fine" id="voiceNote"></p>
-    <label class="field">Speed <span class="val" id="voiceRateVal"></span>
-      <input type="range" class="range1" id="voiceRate" min="0.6" max="1.6" step="0.1" value="1">
-    </label>
-    <label class="switch"><input type="checkbox" id="sfxToggle" checked><span></span>Success and failure sounds</label>
-    <div class="dlg-row">
+    <h2 id="settingsTitle">Settings</h2>
+    <div class="set-row"><span>Volume</span><label class="switch"><input type="checkbox" id="setVolume"><span></span><b class="sw-lbl"></b></label></div>
+    <div class="set-row"><span>Microphone <small class="fine" id="micNote"></small></span><label class="switch"><input type="checkbox" id="setMic"><span></span><b class="sw-lbl"></b></label></div>
+    <details class="set-more">
+      <summary>Voice and sounds</summary>
+      <label class="field">Reading voice<select id="voiceMode"></select></label>
+      <p class="fine" id="voiceNote"></p>
+      <label class="field">Speed <span class="val" id="voiceRateVal"></span><input type="range" class="range1" id="voiceRate" min="0.6" max="1.6" step="0.1" value="1"></label>
+      <label class="switch"><input type="checkbox" id="sfxToggle" checked><span></span>Success and failure sounds</label>
       <button type="button" class="btn" id="voiceTest">Test: “Knight to F six”</button>
-      <button class="btn primary" value="close">Done</button>
-    </div>
-    <p class="fine" id="micNote"></p>
+    </details>
+    <fieldset class="field hotkeys">
+      <legend>Hotkeys <small class="fine">(click one, then press a key)</small></legend>
+      <div class="hk"><span>Read current move</span><button type="button" class="key" data-hk="read"></button></div>
+      <div class="hk"><span>Voice input</span><button type="button" class="key" data-hk="voice"></button></div>
+      <div class="hk"><span>Restart (first move)</span><button type="button" class="key" data-hk="first"></button></div>
+      <div class="hk"><span>Last move</span><button type="button" class="key" data-hk="last"></button></div>
+      <button type="button" class="link-btn" id="hkDefaults">Reset hotkeys to 1, 2, 3, 4</button>
+    </fieldset>
+    <div class="set-row danger-row"><span>Reset data <small class="fine">Clears solved puzzles and the saved game.</small></span><button type="button" class="btn danger" id="resetData">Reset</button></div>
+    <div class="dlg-row"><span></span><button class="btn primary" value="close">Done</button></div>
   </form>
 </dialog>
 

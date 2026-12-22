@@ -304,5 +304,8 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
     return true;
   }
 
-  return { boardMove, voice, say, redraw: () => render(), shownChanged: () => render() };
+  const first = () => { if (game.history().length) { view = 1; clearPick(); render(); } };
+  const last = () => { view = game.history().length; clearPick(); render(); };
+  const readStep = () => $('#plRead').click();
+  return { boardMove, voice, say, first, last, readStep, redraw: () => render(), shownChanged: () => render() };
 }

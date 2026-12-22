@@ -345,3 +345,19 @@ main{flex:1;width:100%;margin:0 auto;padding:16px}
 .move-grid .grid-mic svg{width:24px;height:24px}
 .mic-slot{display:grid}
 .move-grid .grid-mic[aria-pressed="true"]{background:var(--danger);border-color:var(--danger);color:#fff}
+/* Settings */
+[data-layout="mobile"] .layout-toggle+.cog{margin-left:0}
+.cog{padding:6px 10px}
+.set-row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}
+.set-row small{display:block;font-weight:400}
+.sw-lbl{font-size:13px;min-width:2em}
+.set-more{border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.set-more[open]{display:grid;gap:12px}
+.set-more summary{cursor:pointer;font-weight:600}
+.hotkeys{display:grid;gap:8px}
+.hk{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.key{min-width:64px;min-height:36px;border:2px solid var(--ink);border-bottom-width:4px;border-radius:8px;background:var(--bg);color:var(--ink);font-family:var(--mono);font-weight:700;cursor:pointer}
+.key.capturing{border-color:var(--brass);color:var(--brass)}
+.btn.danger{border-color:var(--danger);color:var(--danger)}
+.dlg{max-height:90vh;overflow:auto}
+.mic-slot{margin-top:6px}

@@ -1,6 +1,6 @@
 // Short success / failure sounds, made with the Web Audio API (no sound files to load).
 let ctx = null;
-const enabled = () => { try { return localStorage.getItem('bct.sfx') !== 'false'; } catch { return true; } };
+const enabled = () => { try { return localStorage.getItem('bct.sfx') !== 'false' && localStorage.getItem('bct.volume') !== 'false'; } catch { return true; } };
 export const sfxOn = enabled;
 export function setSfx(on) { try { localStorage.setItem('bct.sfx', String(on)); } catch {} }
 

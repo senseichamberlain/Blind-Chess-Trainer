@@ -70,6 +70,7 @@ export function initColor({ $, store, setBoard }) {
 
   return {
     answer,
+    readSquare: () => sq && speak(squareWords(sq)),
     key(e) {
       const k = e.key.toLowerCase();
       if (k === 'w' || e.key === 'ArrowLeft') { e.preventDefault(); answer('white'); }
