@@ -1,0 +1,913 @@
+{
+ "generated": "2026-12-22",
+ "source": "Lichess puzzle database (CC0)",
+ "openings": [
+  {
+   "key": "scandinavian-defense",
+   "name": "Scandinavian Defense",
+   "count": 2500,
+   "variations": 24
+  },
+  {
+   "key": "sicilian-defense",
+   "name": "Sicilian Defense",
+   "count": 2500,
+   "variations": 70
+  },
+  {
+   "key": "queens-pawn-game",
+   "name": "Queens Pawn Game",
+   "count": 2500,
+   "variations": 22
+  },
+  {
+   "key": "english-opening",
+   "name": "English Opening",
+   "count": 2500,
+   "variations": 24
+  },
+  {
+   "key": "french-defense",
+   "name": "French Defense",
+   "count": 2500,
+   "variations": 42
+  },
+  {
+   "key": "pirc-defense",
+   "name": "Pirc Defense",
+   "count": 2500,
+   "variations": 9
+  },
+  {
+   "key": "caro-kann-defense",
+   "name": "Caro-Kann Defense",
+   "count": 2500,
+   "variations": 36
+  },
+  {
+   "key": "zukertort-opening",
+   "name": "Zukertort Opening",
+   "count": 2500,
+   "variations": 33
+  },
+  {
+   "key": "kings-pawn-game",
+   "name": "Kings Pawn Game",
+   "count": 2500,
+   "variations": 24
+  },
+  {
+   "key": "italian-game",
+   "name": "Italian Game",
+   "count": 2500,
+   "variations": 21
+  },
+  {
+   "key": "ruy-lopez",
+   "name": "Ruy Lopez",
+   "count": 2500,
+   "variations": 25
+  },
+  {
+   "key": "queens-gambit-declined",
+   "name": "Queens Gambit Declined",
+   "count": 2500,
+   "variations": 37
+  },
+  {
+   "key": "scotch-game",
+   "name": "Scotch Game",
+   "count": 2500,
+   "variations": 23
+  },
+  {
+   "key": "slav-defense",
+   "name": "Slav Defense",
+   "count": 2500,
+   "variations": 22
+  },
+  {
+   "key": "indian-defense",
+   "name": "Indian Defense",
+   "count": 2500,
+   "variations": 33
+  },
+  {
+   "key": "nimzowitsch-defense",
+   "name": "Nimzowitsch Defense",
+   "count": 2500,
+   "variations": 17
+  },
+  {
+   "key": "russian-game",
+   "name": "Russian Game",
+   "count": 2500,
+   "variations": 15
+  },
+  {
+   "key": "philidor-defense",
+   "name": "Philidor Defense",
+   "count": 2500,
+   "variations": 15
+  },
+  {
+   "key": "modern-defense",
+   "name": "Modern Defense",
+   "count": 2500,
+   "variations": 22
+  },
+  {
+   "key": "kings-gambit-accepted",
+   "name": "Kings Gambit Accepted",
+   "count": 2500,
+   "variations": 40
+  },
+  {
+   "key": "bishops-opening",
+   "name": "Bishops Opening",
+   "count": 2500,
+   "variations": 19
+  },
+  {
+   "key": "alekhine-defense",
+   "name": "Alekhine Defense",
+   "count": 2500,
+   "variations": 21
+  },
+  {
+   "key": "queens-gambit-accepted",
+   "name": "Queens Gambit Accepted",
+   "count": 2500,
+   "variations": 21
+  },
+  {
+   "key": "vienna-game",
+   "name": "Vienna Game",
+   "count": 2500,
+   "variations": 17
+  },
+  {
+   "key": "kings-gambit-declined",
+   "name": "Kings Gambit Declined",
+   "count": 2484,
+   "variations": 14
+  },
+  {
+   "key": "benoni-defense",
+   "name": "Benoni Defense",
+   "count": 2480,
+   "variations": 24
+  },
+  {
+   "key": "four-knights-game",
+   "name": "Four Knights Game",
+   "count": 2387,
+   "variations": 12
+  },
+  {
+   "key": "englund-gambit",
+   "name": "Englund Gambit",
+   "count": 2189,
+   "variations": 9
+  },
+  {
+   "key": "bird-opening",
+   "name": "Bird Opening",
+   "count": 2012,
+   "variations": 16
+  },
+  {
+   "key": "nimzo-larsen-attack",
+   "name": "Nimzo-Larsen Attack",
+   "count": 1953,
+   "variations": 13
+  },
+  {
+   "key": "petrovs-defense",
+   "name": "Petrovs Defense",
+   "count": 1888,
+   "variations": 15
+  },
+  {
+   "key": "horwitz-defense",
+   "name": "Horwitz Defense",
+   "count": 1778,
+   "variations": 1
+  },
+  {
+   "key": "center-game",
+   "name": "Center Game",
+   "count": 1717,
+   "variations": 11
+  },
+  {
+   "key": "vant-kruijs-opening",
+   "name": "Vant Kruijs Opening",
+   "count": 1571,
+   "variations": 2
+  },
+  {
+   "key": "owen-defense",
+   "name": "Owen Defense",
+   "count": 1559,
+   "variations": 6
+  },
+  {
+   "key": "dutch-defense",
+   "name": "Dutch Defense",
+   "count": 1491,
+   "variations": 29
+  },
+  {
+   "key": "elephant-gambit",
+   "name": "Elephant Gambit",
+   "count": 1417,
+   "variations": 4
+  },
+  {
+   "key": "kings-indian-defense",
+   "name": "Kings Indian Defense",
+   "count": 1310,
+   "variations": 20
+  },
+  {
+   "key": "ponziani-opening",
+   "name": "Ponziani Opening",
+   "count": 1264,
+   "variations": 11
+  },
+  {
+   "key": "hungarian-opening",
+   "name": "Hungarian Opening",
+   "count": 1137,
+   "variations": 14
+  },
+  {
+   "key": "blackmar-diemer-gambit",
+   "name": "Blackmar-Diemer Gambit",
+   "count": 1136,
+   "variations": 20
+  },
+  {
+   "key": "grob-opening",
+   "name": "Grob Opening",
+   "count": 1109,
+   "variations": 10
+  },
+  {
+   "key": "kings-gambit",
+   "name": "Kings Gambit",
+   "count": 1048,
+   "variations": 1
+  },
+  {
+   "key": "englund-gambit-complex",
+   "name": "Englund Gambit Complex",
+   "count": 991,
+   "variations": 8
+  },
+  {
+   "key": "polish-opening",
+   "name": "Polish Opening",
+   "count": 970,
+   "variations": 19
+  },
+  {
+   "key": "nimzo-indian-defense",
+   "name": "Nimzo-Indian Defense",
+   "count": 943,
+   "variations": 19
+  },
+  {
+   "key": "semi-slav-defense",
+   "name": "Semi-Slav Defense",
+   "count": 875,
+   "variations": 18
+  },
+  {
+   "key": "rat-defense",
+   "name": "Rat Defense",
+   "count": 831,
+   "variations": 8
+  },
+  {
+   "key": "trompowsky-attack",
+   "name": "Trompowsky Attack",
+   "count": 811,
+   "variations": 6
+  },
+  {
+   "key": "three-knights-opening",
+   "name": "Three Knights Opening",
+   "count": 762,
+   "variations": 5
+  },
+  {
+   "key": "danish-gambit",
+   "name": "Danish Gambit",
+   "count": 733,
+   "variations": 1
+  },
+  {
+   "key": "van-geet-opening",
+   "name": "Van Geet Opening",
+   "count": 694,
+   "variations": 20
+  },
+  {
+   "key": "reti-opening",
+   "name": "Reti Opening",
+   "count": 645,
+   "variations": 6
+  },
+  {
+   "key": "danish-gambit-accepted",
+   "name": "Danish Gambit Accepted",
+   "count": 629,
+   "variations": 6
+  },
+  {
+   "key": "kings-indian-attack",
+   "name": "Kings Indian Attack",
+   "count": 609,
+   "variations": 11
+  },
+  {
+   "key": "english-defense",
+   "name": "English Defense",
+   "count": 608,
+   "variations": 4
+  },
+  {
+   "key": "rapport-jobava-system",
+   "name": "Rapport-Jobava System",
+   "count": 597,
+   "variations": 1
+  },
+  {
+   "key": "englund-gambit-declined",
+   "name": "Englund Gambit Declined",
+   "count": 582,
+   "variations": 7
+  },
+  {
+   "key": "kings-knight-opening",
+   "name": "Kings Knight Opening",
+   "count": 506,
+   "variations": 3
+  },
+  {
+   "key": "tarrasch-defense",
+   "name": "Tarrasch Defense",
+   "count": 478,
+   "variations": 12
+  },
+  {
+   "key": "grunfeld-defense",
+   "name": "Grunfeld Defense",
+   "count": 462,
+   "variations": 13
+  },
+  {
+   "key": "mieses-opening",
+   "name": "Mieses Opening",
+   "count": 434,
+   "variations": 2
+  },
+  {
+   "key": "old-indian-defense",
+   "name": "Old Indian Defense",
+   "count": 412,
+   "variations": 8
+  },
+  {
+   "key": "latvian-gambit",
+   "name": "Latvian Gambit",
+   "count": 410,
+   "variations": 10
+  },
+  {
+   "key": "catalan-opening",
+   "name": "Catalan Opening",
+   "count": 343,
+   "variations": 5
+  },
+  {
+   "key": "saragossa-opening",
+   "name": "Saragossa Opening",
+   "count": 336,
+   "variations": 1
+  },
+  {
+   "key": "mikenas-defense",
+   "name": "Mikenas Defense",
+   "count": 320,
+   "variations": 4
+  },
+  {
+   "key": "duras-gambit",
+   "name": "Duras Gambit",
+   "count": 319,
+   "variations": 1
+  },
+  {
+   "key": "st-george-defense",
+   "name": "St George Defense",
+   "count": 315,
+   "variations": 5
+  },
+  {
+   "key": "blackmar-diemer-gambit-accepted",
+   "name": "Blackmar-Diemer Gambit Accepted",
+   "count": 280,
+   "variations": 10
+  },
+  {
+   "key": "latvian-gambit-accepted",
+   "name": "Latvian Gambit Accepted",
+   "count": 279,
+   "variations": 8
+  },
+  {
+   "key": "borg-defense",
+   "name": "Borg Defense",
+   "count": 251,
+   "variations": 3
+  },
+  {
+   "key": "czech-defense",
+   "name": "Czech Defense",
+   "count": 245,
+   "variations": 1
+  },
+  {
+   "key": "englund-gambit-complex-declined",
+   "name": "Englund Gambit Complex Declined",
+   "count": 231,
+   "variations": 2
+  },
+  {
+   "key": "london-system",
+   "name": "London System",
+   "count": 227,
+   "variations": 2
+  },
+  {
+   "key": "vienna-gambit-with-max-lange-defense",
+   "name": "Vienna Gambit with Max Lange Defense",
+   "count": 220,
+   "variations": 8
+  },
+  {
+   "key": "queens-indian-defense",
+   "name": "Queens Indian Defense",
+   "count": 215,
+   "variations": 13
+  },
+  {
+   "key": "barnes-opening",
+   "name": "Barnes Opening",
+   "count": 196,
+   "variations": 3
+  },
+  {
+   "key": "benko-gambit",
+   "name": "Benko Gambit",
+   "count": 190,
+   "variations": 4
+  },
+  {
+   "key": "kadas-opening",
+   "name": "Kadas Opening",
+   "count": 189,
+   "variations": 4
+  },
+  {
+   "key": "east-indian-defense",
+   "name": "East Indian Defense",
+   "count": 188,
+   "variations": 1
+  },
+  {
+   "key": "richter-veresov-attack",
+   "name": "Richter-Veresov Attack",
+   "count": 188,
+   "variations": 4
+  },
+  {
+   "key": "torre-attack",
+   "name": "Torre Attack",
+   "count": 182,
+   "variations": 4
+  },
+  {
+   "key": "blackmar-diemer-gambit-declined",
+   "name": "Blackmar-Diemer Gambit Declined",
+   "count": 159,
+   "variations": 9
+  },
+  {
+   "key": "pterodactyl-defense",
+   "name": "Pterodactyl Defense",
+   "count": 138,
+   "variations": 7
+  },
+  {
+   "key": "anderssens-opening",
+   "name": "Anderssens Opening",
+   "count": 133,
+   "variations": 1
+  },
+  {
+   "key": "danish-gambit-declined",
+   "name": "Danish Gambit Declined",
+   "count": 124,
+   "variations": 1
+  },
+  {
+   "key": "yusupov-rubinstein-system",
+   "name": "Yusupov-Rubinstein System",
+   "count": 124,
+   "variations": 1
+  },
+  {
+   "key": "polish-defense",
+   "name": "Polish Defense",
+   "count": 123,
+   "variations": 2
+  },
+  {
+   "key": "kings-pawn-opening",
+   "name": "Kings Pawn Opening",
+   "count": 119,
+   "variations": 3
+  },
+  {
+   "key": "queens-gambit",
+   "name": "Queens Gambit",
+   "count": 117,
+   "variations": 1
+  },
+  {
+   "key": "mexican-defense",
+   "name": "Mexican Defense",
+   "count": 106,
+   "variations": 2
+  },
+  {
+   "key": "lion-defense",
+   "name": "Lion Defense",
+   "count": 105,
+   "variations": 3
+  },
+  {
+   "key": "barnes-defense",
+   "name": "Barnes Defense",
+   "count": 93,
+   "variations": 1
+  },
+  {
+   "key": "benko-gambit-accepted",
+   "name": "Benko Gambit Accepted",
+   "count": 92,
+   "variations": 6
+  },
+  {
+   "key": "ware-opening",
+   "name": "Ware Opening",
+   "count": 89,
+   "variations": 3
+  },
+  {
+   "key": "neo-grunfeld-defense",
+   "name": "Neo-Grunfeld Defense",
+   "count": 88,
+   "variations": 9
+  },
+  {
+   "key": "paleface-attack",
+   "name": "Paleface Attack",
+   "count": 87,
+   "variations": 1
+  },
+  {
+   "key": "clemenz-opening",
+   "name": "Clemenz Opening",
+   "count": 82,
+   "variations": 1
+  },
+  {
+   "key": "bogo-indian-defense",
+   "name": "Bogo-Indian Defense",
+   "count": 82,
+   "variations": 7
+  },
+  {
+   "key": "ware-defense",
+   "name": "Ware Defense",
+   "count": 81,
+   "variations": 2
+  },
+  {
+   "key": "goldsmith-defense",
+   "name": "Goldsmith Defense",
+   "count": 79,
+   "variations": 1
+  },
+  {
+   "key": "carr-defense",
+   "name": "Carr Defense",
+   "count": 79,
+   "variations": 2
+  },
+  {
+   "key": "rapport-jobava-system-with-e6",
+   "name": "Rapport-Jobava System with e6",
+   "count": 78,
+   "variations": 1
+  },
+  {
+   "key": "slav-indian",
+   "name": "Slav Indian",
+   "count": 74,
+   "variations": 2
+  },
+  {
+   "key": "blumenfeld-countergambit",
+   "name": "Blumenfeld Countergambit",
+   "count": 73,
+   "variations": 3
+  },
+  {
+   "key": "canard-opening",
+   "name": "Canard Opening",
+   "count": 63,
+   "variations": 1
+  },
+  {
+   "key": "queens-indian-accelerated",
+   "name": "Queens Indian Accelerated",
+   "count": 59,
+   "variations": 1
+  },
+  {
+   "key": "gedults-opening",
+   "name": "Gedults Opening",
+   "count": 55,
+   "variations": 1
+  },
+  {
+   "key": "portuguese-opening",
+   "name": "Portuguese Opening",
+   "count": 54,
+   "variations": 2
+  },
+  {
+   "key": "pseudo-queens-indian-defense",
+   "name": "Pseudo Queens Indian Defense",
+   "count": 46,
+   "variations": 1
+  },
+  {
+   "key": "kangaroo-defense",
+   "name": "Kangaroo Defense",
+   "count": 40,
+   "variations": 2
+  },
+  {
+   "key": "wade-defense",
+   "name": "Wade Defense",
+   "count": 35,
+   "variations": 1
+  },
+  {
+   "key": "rubinstein-opening",
+   "name": "Rubinstein Opening",
+   "count": 34,
+   "variations": 4
+  },
+  {
+   "key": "amar-opening",
+   "name": "Amar Opening",
+   "count": 34,
+   "variations": 2
+  },
+  {
+   "key": "center-game-accepted",
+   "name": "Center Game Accepted",
+   "count": 33,
+   "variations": 1
+  },
+  {
+   "key": "sodium-attack",
+   "name": "Sodium Attack",
+   "count": 29,
+   "variations": 1
+  },
+  {
+   "key": "benko-gambit-declined",
+   "name": "Benko Gambit Declined",
+   "count": 29,
+   "variations": 6
+  },
+  {
+   "key": "amazon-attack",
+   "name": "Amazon Attack",
+   "count": 28,
+   "variations": 2
+  },
+  {
+   "key": "gunderam-defense",
+   "name": "Gunderam Defense",
+   "count": 25,
+   "variations": 1
+  },
+  {
+   "key": "kings-pawn",
+   "name": "Kings Pawn",
+   "count": 22,
+   "variations": 1
+  },
+  {
+   "key": "valencia-opening",
+   "name": "Valencia Opening",
+   "count": 20,
+   "variations": 1
+  },
+  {
+   "key": "lasker-simul-special",
+   "name": "Lasker Simul Special",
+   "count": 19,
+   "variations": 1
+  },
+  {
+   "key": "polish-opening-with-d5",
+   "name": "Polish Opening with d5",
+   "count": 19,
+   "variations": 1
+  },
+  {
+   "key": "creepy-crawly-formation",
+   "name": "Creepy Crawly Formation",
+   "count": 19,
+   "variations": 1
+  },
+  {
+   "key": "giuoco-piano",
+   "name": "Giuoco Piano",
+   "count": 19,
+   "variations": 1
+  },
+  {
+   "key": "hippopotamus-defense",
+   "name": "Hippopotamus Defense",
+   "count": 18,
+   "variations": 1
+  },
+  {
+   "key": "robatsch-defense",
+   "name": "Robatsch Defense",
+   "count": 16,
+   "variations": 1
+  },
+  {
+   "key": "lemming-defense",
+   "name": "Lemming Defense",
+   "count": 15,
+   "variations": 1
+  },
+  {
+   "key": "fried-fox-defense",
+   "name": "Fried Fox Defense",
+   "count": 15,
+   "variations": 1
+  },
+  {
+   "key": "bongcloud-attack",
+   "name": "Bongcloud Attack",
+   "count": 8,
+   "variations": 1
+  },
+  {
+   "key": "semi-slav-defense-accepted",
+   "name": "Semi-Slav Defense Accepted",
+   "count": 7,
+   "variations": 1
+  },
+  {
+   "key": "montevideo-defense",
+   "name": "Montevideo Defense",
+   "count": 7,
+   "variations": 1
+  },
+  {
+   "key": "english-orangutan",
+   "name": "English Orangutan",
+   "count": 6,
+   "variations": 1
+  },
+  {
+   "key": "crab-opening",
+   "name": "Crab Opening",
+   "count": 6,
+   "variations": 1
+  },
+  {
+   "key": "global-opening",
+   "name": "Global Opening",
+   "count": 6,
+   "variations": 1
+  },
+  {
+   "key": "blumenfeld-countergambit-accepted",
+   "name": "Blumenfeld Countergambit Accepted",
+   "count": 4,
+   "variations": 1
+  },
+  {
+   "key": "australian-defense",
+   "name": "Australian Defense",
+   "count": 4,
+   "variations": 1
+  },
+  {
+   "key": "kings-indian-attack-with-bf5",
+   "name": "Kings Indian Attack with Bf5",
+   "count": 4,
+   "variations": 1
+  },
+  {
+   "key": "vulture-defense",
+   "name": "Vulture Defense",
+   "count": 3,
+   "variations": 1
+  },
+  {
+   "key": "bronstein-gambit",
+   "name": "Bronstein Gambit",
+   "count": 3,
+   "variations": 1
+  },
+  {
+   "key": "irish-gambit",
+   "name": "Irish Gambit",
+   "count": 3,
+   "variations": 1
+  },
+  {
+   "key": "kings-indian-attack-with-e6",
+   "name": "Kings Indian Attack with e6",
+   "count": 3,
+   "variations": 1
+  },
+  {
+   "key": "london-system-with-be2",
+   "name": "London System with Be2",
+   "count": 3,
+   "variations": 1
+  },
+  {
+   "key": "dory-defense",
+   "name": "Dory Defense",
+   "count": 3,
+   "variations": 1
+  },
+  {
+   "key": "norwegian-defense",
+   "name": "Norwegian Defense",
+   "count": 2,
+   "variations": 1
+  },
+  {
+   "key": "marienbad-system",
+   "name": "Marienbad System",
+   "count": 1,
+   "variations": 1
+  },
+  {
+   "key": "london-system-with-bd3",
+   "name": "London System with Bd3",
+   "count": 1,
+   "variations": 1
+  },
+  {
+   "key": "queens-pawn-mengarini-attack",
+   "name": "Queens Pawn Mengarini Attack",
+   "count": 1,
+   "variations": 1
+  },
+  {
+   "key": "zaire-defense",
+   "name": "Zaire Defense",
+   "count": 1,
+   "variations": 1
+  },
+  {
+   "key": "guatemala-defense",
+   "name": "Guatemala Defense",
+   "count": 1,
+   "variations": 1
+  }
+ ],
+ "total": 113774
+}
