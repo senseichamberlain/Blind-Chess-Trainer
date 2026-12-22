@@ -754,7 +754,7 @@ dlg.addEventListener('keydown', e => {
 let resetArmed = false;
 $('#resetData').addEventListener('click', e => {
   if (!resetArmed) { resetArmed = true; e.target.textContent = 'Tap again to confirm'; return; }
-  for (const k of ['done', 'game', 'colorStats']) try { localStorage.removeItem('bct.' + k); } catch {}
+  for (const k of ['done', 'game', 'colorStats', 'colorSpeak']) try { localStorage.removeItem('bct.' + k); } catch {}
   location.reload();
 });
 
