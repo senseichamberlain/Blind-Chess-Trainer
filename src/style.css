@@ -275,3 +275,6 @@ main{flex:1;width:100%;margin:0 auto;padding:16px}
 .fine{font-size:12px;color:var(--muted);margin:0}
 [data-layout="desktop"] #plStage.with-board{grid-template-columns:minmax(0,1fr) 270px}
 #plStage.with-board .nav-row .btn{padding:6px 8px;font-size:14px;white-space:nowrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:36px;height:36px;border-radius:9px;flex:none}
+[data-layout="mobile"] .brand img{width:32px;height:32px;border-radius:8px}
