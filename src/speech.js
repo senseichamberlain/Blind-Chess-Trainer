@@ -70,7 +70,7 @@ async function speakAzure(text, s) {
   try {
     let url = clips.get(text);
     if (!url) {
-      const r = await fetch(`/api/tts?text=${encodeURIComponent(text)}`);
+      const r = await fetch(`/api/tts?v=2&text=${encodeURIComponent(text)}`);
       if (!r.ok) { if (r.status === 503 || r.status === 404) azureDown = true; return false; }
       url = URL.createObjectURL(await r.blob());
       clips.set(text, url);
@@ -90,17 +90,17 @@ export function stop() {
 }
 
 /** Which voice "auto" will use right now: 'edge' | 'azure' | 'browser'. */
-export function autoChoice() { return edgeAva() ? 'edge' : azureDown ? 'browser' : 'azure'; }
+export function autoChoice() { return !azureDown ? 'azure' : edgeAva() ? 'edge' : 'browser'; }
 
 /** Read text aloud with the chosen voice; falls back so something is always heard. */
-// Voices read a lone "A" as the word "a" ("uh three"), and "Ay" as "eye"; "Ey" comes out as the letter.
-const forSpeech = t => t.replace(/\bA(?= (one|two|three|four|five|six|seven|eight)\b)/g, 'Ey');
+// Browser voices may read a lone "A" as the word "a"; Azure gets the plain text and
+// the server marks square letters with SSML so Ava spells them as letters.
+const forBrowser = t => t.replace(/\bA(?= (one|two|three|four|five|six|seven|eight)\b)/g, 'Ay');
 
 export async function speak(text) {
   if (!text || localStorage.getItem('bct.volume') === 'false') { stop(); return; }
-  text = forSpeech(text);
   const s = getVoiceSettings();
   const mode = s.mode === 'auto' ? autoChoice() : s.mode;
   if (mode === 'azure' && await speakAzure(text, s)) return;
-  speakBrowser(text, mode === 'edge' ? { ...s, browserVoice: edgeAva()?.name || '' } : s);
+  speakBrowser(forBrowser(text), mode === 'edge' || (mode === 'azure' && edgeAva()) ? { ...s, browserVoice: edgeAva()?.name || '' } : s);
 }

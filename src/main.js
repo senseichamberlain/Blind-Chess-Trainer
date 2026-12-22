@@ -708,7 +708,7 @@ function fillVoices() {
   $('#voiceRate').value = s.rate;
   $('#voiceRateVal').textContent = s.rate.toFixed(1) + '×';
   const now = { edge: 'Ava built into Edge (free)', azure: 'Ava from Azure', browser: 'this browser’s own voice' }[autoChoice()];
-  $('#voiceNote').textContent = `Automatic uses Ava in Edge for free, otherwise Ava from Azure, otherwise this browser’s voice. Right now: ${now}.`;
+  $('#voiceNote').textContent = `Automatic uses Ava from Azure, otherwise Ava built into Edge, otherwise this browser’s voice. Right now: ${now}.`;
 }
 const keyLabel = k => (k === ' ' ? 'Space' : k.length === 1 ? k.toUpperCase() : k);
 function fillSettings() {

@@ -12,7 +12,9 @@ export default async function handler(req, res) {
   if (!key || !region) return res.status(503).json({ error: 'Azure voice is not set up' });
   const text = String(req.query.text || '').trim();
   if (!text || text.length > MAX || !/^[A-Za-z0-9 ,.'!?-]+$/.test(text)) return res.status(400).json({ error: 'Text must be a short plain phrase' });
-  const ssml = `<speak version="1.0" xml:lang="en-US"><voice name="${VOICE}">${text.replace(/&/g, 'and')}</voice></speak>`;
+  // Square letters ("A three") are spelled as letters, so "A" isn't read as the word "a".
+  const body = text.replace(/\b([A-H])(?= (one|two|three|four|five|six|seven|eight)\b)/g, '<say-as interpret-as="characters">$1</say-as>');
+  const ssml = `<speak version="1.0" xml:lang="en-US"><voice name="${VOICE}">${body}</voice></speak>`;
   try {
     const r = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
       method: 'POST',
