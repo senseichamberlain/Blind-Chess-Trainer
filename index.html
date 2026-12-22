@@ -38,9 +38,16 @@
     <label class="switch top-switch"><input type="checkbox" data-show="puzzles"><span></span>Show board</label>
     <div class="stage" id="pzStage">
       <div class="board-wrap has-eval" data-board="puzzles" hidden><div class="evalbar" id="evalBar" title="Evaluation"><div class="fill"></div><span class="lbl"></span></div><div class="board"></div></div>
-      <div class="notation" id="pzNotation" aria-live="polite"><p class="muted">Pick a puzzle from the list to start.</p></div>
+      <div class="note-col">
+        <div class="np-row">
+          <button type="button" class="btn next-puzzle" id="pzNextPuzzle">Next puzzle ›</button>
+          <button type="button" class="btn hint" id="pzHint">Hint</button>
+        </div>
+        <button type="button" class="link-btn skip" id="pzSkip">Next puzzle</button>
+        <p class="status" id="pzStatus" aria-live="polite"></p>
+        <div class="notation" id="pzNotation" aria-live="polite"><p class="muted">Pick a puzzle from the list to start.</p></div>
+      </div>
     </div>
-    <p class="status" id="pzStatus" aria-live="polite"></p>
     <div class="card grid-card" id="pzGridCard">
       <div class="grid-head"><span class="pick" id="pzPick">Choose a piece, a letter and a number</span><button type="button" class="link-btn" id="pzClear">Clear</button></div>
       <div class="move-grid" id="pzGrid" role="group" aria-label="Move input">

@@ -163,6 +163,7 @@ async function openPuzzle(p) {
   const opening = current ? (p[6] >= 0 ? `${current.name}: ${current.variations[p[6]].name}` : current.name) : '';
   pz = { p, sol, opening, step: 1, solved: false, revealed: false, mistakes: 0, usedBoard: !!shown.puzzles, loading: true, fallback: false };
   renderList();
+  updateNextBtn();
   $('#pzNotation').innerHTML = '<p class="muted">Loading the game moves from Lichess…</p>';
   setStatus('');
   let rootNode, live;
@@ -182,7 +183,8 @@ async function openPuzzle(p) {
   Object.assign(pz, { root: rootNode, live, cur: live, loading: false, solverColor: colorOf(live.fen) });
   setBoard('puzzles', { orientation: pz.solverColor });
   goTo(live, { flash: true });
-  setStatus(`${pz.solverColor === 'white' ? 'White' : 'Black'} to move. Find the best move.`);
+  setStatus('Find the best move.');
+  updateNextBtn();
 }
 
 function goTo(node, { flash = false } = {}) {
@@ -239,11 +241,12 @@ function playMove(uci) {
 function finishPuzzle(solved) {
   if (solved) pz.solved = true; else pz.revealed = true;
   const done = store.get('done', {});
-  if (!done[pz.p[0]]) done[pz.p[0]] = { at: Date.now(), mistakes: pz.mistakes, board: pz.usedBoard, revealed: !solved };
+  if (!done[pz.p[0]]) done[pz.p[0]] = { at: Date.now(), mistakes: pz.mistakes, hints: pz.hints || 0, board: pz.usedBoard, revealed: !solved };
   store.set('done', done);
   setStatus(solved ? (pz.mistakes ? `Solved, with ${pz.mistakes} wrong tr${pz.mistakes === 1 ? 'y' : 'ies'}.` : 'Solved!') : 'Solution shown.', solved ? 'ok' : '');
   renderNotation();
   renderList();
+  updateNextBtn();
   updateEval();
 }
 
@@ -350,6 +353,16 @@ function renderNotation(flash = false) {
   if (cur && box.scrollHeight > box.clientHeight) box.scrollTop = cur.offsetTop - box.clientHeight / 2;
 }
 
+function updateNextBtn() {
+  const b = $('#pzNextPuzzle');
+  const finished = pz && !pz.loading && (pz.solved || pz.revealed);
+  b.textContent = finished ? 'Next Puzzle ›' : pz && !pz.loading ? `${pz.solverColor === 'white' ? 'White' : 'Black'} To Move` : 'Loading…';
+  b.disabled = !finished;
+  b.classList.toggle('to-move', !finished);
+  $('#pzSkip').hidden = finished || !pz;
+  $('#pzHint').hidden = finished || !pz || pz.loading;
+}
+
 function setStatus(text, kind = '') {
   const s = $('#pzStatus');
   s.textContent = text;
@@ -411,6 +424,31 @@ function askPromotion(options) {
 }
 $('#pzClear').addEventListener('click', clearPick);
 $('#pzReveal').addEventListener('click', revealSolution);
+
+/* ---------- Next puzzle: the next unsolved one in the current list ---------- */
+function nextPuzzle() {
+  const done = store.get('done', {});
+  const all = currentMatches();
+  const i = all.findIndex(p => p[0] === selectedId);
+  const next = all.slice(i + 1).find(p => !done[p[0]] && p[0] !== selectedId) || all.find(p => !done[p[0]] && p[0] !== selectedId);
+  if (next) openPuzzle(next); else setStatus('No more unsolved puzzles with these filters.');
+}
+$('#pzNextPuzzle').addEventListener('click', nextPuzzle);
+$('#pzSkip').addEventListener('click', nextPuzzle);
+
+// Hint: names the piece to move and selects it in the grid.
+$('#pzHint').addEventListener('click', () => {
+  if (!pz || pz.loading || pz.solved || pz.revealed || pz.cur !== pz.live) {
+    if (pz && pz.cur !== pz.live) setStatus('Go back to the latest move for a hint.');
+    return;
+  }
+  const u = pz.sol[pz.step];
+  const piece = new Chess(pz.cur.fen).get(u.slice(0, 2))?.type;
+  if (!piece) return;
+  pz.hints = (pz.hints || 0) + 1;
+  pick.piece = piece; pick.file = pick.rank = null; syncGrid();
+  setStatus(`Hint: move your ${pieceName(piece).toLowerCase()}.`);
+});
 
 /* ---------- Keyboard: arrow keys step through the moves ---------- */
 addEventListener('keydown', e => {
