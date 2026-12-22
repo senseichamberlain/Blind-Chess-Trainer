@@ -191,7 +191,7 @@ async function openPuzzle(p) {
   Object.assign(pz, { root: rootNode, live, cur: live, loading: false, solverColor: colorOf(live.fen) });
   setBoard('puzzles', { orientation: pz.solverColor });
   goTo(live, { flash: true });
-  setStatus('Find the best move.');
+  setStatus('');
   updateNextBtn();
 }
 
@@ -225,18 +225,18 @@ function playMove(uci, { fromGrid = false } = {}) {
       if (fromGrid) flashPick('ok'); else success();
       goTo(n);
       if (pz.step >= pz.sol.length) { finishPuzzle(true); return true; }
-      setStatus('Correct. Keep going…', 'ok');
+      setStatus('');
       setTimeout(() => {
         if (!pz || pz.live !== n) return;
         const reply = addChild(n, pz.sol[pz.step], 'main');
         pz.live = reply; pz.step++;
         if (pz.cur === n) goTo(reply, { flash: true });
-        setStatus(`Opponent played ${reply.san}. Your move.`, 'ok');
+        setStatus('');
       }, 600);
       return true;
     }
     pz.mistakes++;
-    setStatus(`${m.san} isn't the move. Try again.`, 'bad');
+    setStatus('');
     if (fromGrid) flashPick('bad'); else { failure(); goTo(cur); } // grid: red flash then clear; board: snap back
     return false;
   }
@@ -365,12 +365,7 @@ function renderNotation(flash = false) {
   }
   if (open) cell('mv', '');
   moves.append(grid);
-  const hint = document.createElement('p');
-  hint.className = 'hint';
-  hint.textContent = shown.puzzles
-    ? 'Tap a move to go back to it. Moves made from earlier positions, or after solving, become sidelines.'
-    : 'Tap a move to go back to it.';
-  box.replaceChildren(head, moves, hint);
+  box.replaceChildren(head, moves);
   // Keep the current move in view inside the notation box, without scrolling the page.
   const cur = box.querySelector('.cur');
   if (cur && box.scrollHeight > box.clientHeight) box.scrollTop = cur.offsetTop - box.clientHeight / 2;
@@ -411,7 +406,7 @@ function syncGrid() {
   for (const col of ['piece', 'file', 'rank']) $$(`#pzGrid [data-col="${col}"] button[data-val]`).forEach(b => b.setAttribute('aria-checked', String(b.dataset.val === pick[col])));
   $('#pzPick').textContent = pick.piece || pick.file || pick.rank
     ? `${pick.piece ? pieceName(pick.piece) : '—'} ${pick.file || '·'}${pick.rank || '·'}`
-    : 'Choose a piece, a letter and a number';
+    : '';
 }
 function clearPick() { pick.piece = pick.file = pick.rank = null; syncGrid(); $('#pzChoice').hidden = true; }
 // Lights the chosen buttons green (right) or red (wrong), then clears the choice.
@@ -562,7 +557,6 @@ async function loadIndex() {
   } catch { $('#noData').hidden = false; return; }
   $('#filters').hidden = false;
   $('#results').hidden = false;
-  $('#dataNote').textContent = `Library updated ${index.generated}`;
   fillOpenings('');
   const start = saved.opening === ANY ? { key: ANY } : index.openings.find(o => o.key === saved.opening) || index.openings[0];
   F.opening.value = start.key;
@@ -707,8 +701,6 @@ function fillVoices() {
   if (!sel.value) sel.value = 'auto';
   $('#voiceRate').value = s.rate;
   $('#voiceRateVal').textContent = s.rate.toFixed(1) + '×';
-  const now = { edge: 'Ava built into Edge (free)', azure: 'Ava from Azure', browser: 'this browser’s own voice' }[autoChoice()];
-  $('#voiceNote').textContent = `Automatic uses Ava from Azure, otherwise Ava built into Edge, otherwise this browser’s voice. Right now: ${now}.`;
 }
 const keyLabel = k => (k === ' ' ? 'Space' : k.length === 1 ? k.toUpperCase() : k);
 function fillSettings() {

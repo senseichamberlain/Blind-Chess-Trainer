@@ -66,7 +66,7 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
     // Banner: the computer's latest move, big.
     const lastComp = [...hist].reverse().find(m => m.color !== you[0]);
     $('#plLmSan').textContent = lastComp ? lastComp.san : '–';
-    $('#plLmWords').textContent = lastComp ? sanToWords(lastComp.san) : (thinking ? '' : you === 'white' ? 'You play first.' : '');
+    $('#plLmWords').textContent = lastComp ? sanToWords(lastComp.san) : '';
     $('#plLastMove').classList.toggle('thinking', thinking);
     $('#plLmLabel').textContent = thinking ? 'Computer is thinking…' : "Computer's move";
     if (flash && lastComp) { const b = $('#plLastMove'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
@@ -84,7 +84,7 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
     if (over) { t = over; kind = 'ok'; }
     else if (!latest()) t = 'Looking back at an earlier move. Press Next › to return to the game.';
     else if (thinking) t = '';
-    else if (colorOf(g.fen()) === you) t = g.inCheck() ? 'Check! Your move.' : 'Your move.';
+    else if (colorOf(g.fen()) === you) t = g.inCheck() ? 'Check!' : '';
     const s = $('#plStatus'); s.textContent = t; s.className = 'status' + (kind ? ' ' + kind : '');
   }
 
@@ -92,7 +92,7 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
     const box = $('#plNotation');
     if (!hist.length) {
       const p = document.createElement('p'); p.className = 'muted';
-      p.textContent = you === 'white' ? 'Make Your Move' : 'The computer is about to make the first move.';
+      p.textContent = you === 'white' ? 'Make Your Move' : '';
       box.replaceChildren(p); return;
     }
     // One row per move number, newest row on top, so the latest moves stay in view.
@@ -196,7 +196,7 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
     for (const col of ['piece', 'file', 'rank']) $$(`#plGrid [data-col="${col}"] button[data-val]`).forEach(b => b.setAttribute('aria-checked', String(b.dataset.val === pick[col])));
     $('#plPick').textContent = pick.piece || pick.file || pick.rank
       ? `${pick.piece ? pieceName(pick.piece) : '—'} ${pick.file || '·'}${pick.rank || '·'}`
-      : 'Choose a piece, a letter and a number';
+      : '';
   }
   function clearPick() { pick.piece = pick.file = pick.rank = null; syncGrid(); $('#plChoice').hidden = true; }
   function flashPick(kind) {

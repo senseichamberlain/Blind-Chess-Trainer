@@ -49,7 +49,7 @@
         <button type="button" class="link-btn skip" id="pzSkip">Next puzzle</button>
         <p class="status" id="pzStatus" aria-live="polite"></p>
         <div class="card grid-card" id="pzGridCard">
-          <div class="grid-head"><span class="pick" id="pzPick">Choose a piece, a letter and a number</span><span class="head-btns"><button type="button" class="link-btn" id="pzClear">Clear</button></span></div>
+          <div class="grid-head"><span class="pick" id="pzPick"></span><span class="head-btns"><button type="button" class="link-btn" id="pzClear">Clear</button></span></div>
           <div class="move-grid" id="pzGrid" role="group" aria-label="Move input">
             <div class="piece-wrap"><div class="col" data-col="piece" role="radiogroup" aria-label="Piece"></div><div class="mic-slot"><button type="button" class="mic grid-mic" id="pzMic" aria-pressed="false" title="Voice input: say a move, like “knight f6”" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Voice</span></button></div></div>
             <div class="col" data-col="file" role="radiogroup" aria-label="Letter"></div>
@@ -59,7 +59,7 @@
           <div class="grid-foot"><button type="button" class="link-btn" id="pzReveal">Show solution</button></div>
         </div>
         <div class="note-box">
-          <div class="notation" id="pzNotation" aria-live="polite"><p class="muted">Pick a puzzle from the list to start.</p></div>
+          <div class="notation" id="pzNotation" aria-live="polite"></div>
           <button type="button" class="btn speak note-speak" id="pzSpeak" aria-label="Read the move aloud, then go to the next move" title="Read the move aloud, then go to the next move">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
           </button>
@@ -115,7 +115,7 @@
     </form>
 
     <div class="card" id="results" hidden>
-      <div class="results-head"><h2 id="matchCount">0 puzzles</h2><span class="muted" id="dataNote"></span></div>
+      <div class="results-head"><h2 id="matchCount">0 puzzles</h2></div>
       <ol class="list" id="list"></ol>
       <details class="done" id="doneBox">
         <summary id="doneSummary">Completed (0)</summary>
@@ -145,7 +145,7 @@
         </div>
         <p class="status" id="plStatus" aria-live="polite"></p>
         <div class="card grid-card" id="plGridCard">
-          <div class="grid-head"><span class="pick" id="plPick">Choose a piece, a letter and a number</span><span class="head-btns"><button type="button" class="link-btn" id="plClear">Clear</button></span></div>
+          <div class="grid-head"><span class="pick" id="plPick"></span><span class="head-btns"><button type="button" class="link-btn" id="plClear">Clear</button></span></div>
           <div class="move-grid" id="plGrid" role="group" aria-label="Move input">
             <div class="piece-wrap"><div class="col" data-col="piece" role="radiogroup" aria-label="Piece"></div><div class="mic-slot"><button type="button" class="mic grid-mic" id="plMic" aria-pressed="false" title="Voice input: say a move, like “knight f6”" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Voice</span></button></div></div>
             <div class="col" data-col="file" role="radiogroup" aria-label="Letter"></div>
@@ -161,10 +161,9 @@
       <fieldset class="field">
         <legend>Computer strength <span class="val">Elo <span id="plEloVal"></span></span></legend>
         <input type="range" class="range1" id="plElo" min="600" max="3000" step="50" value="1500" aria-label="Computer Elo">
-        <div class="range-ends"><span>600</span><span>3000</span></div>
       </fieldset>
       <fieldset class="field">
-        <legend>You play <span class="val">(next game)</span></legend>
+        <legend>You play</legend>
         <div class="chips" id="plSide">
           <label><input type="radio" name="plSide" value="white" checked><span>White</span></label>
           <label><input type="radio" name="plSide" value="black"><span>Black</span></label>
@@ -172,7 +171,6 @@
         </div>
       </fieldset>
       <button type="button" class="btn primary" id="plNew">Start new game</button>
-      <p class="fine">Engine: Stockfish.js (public web build of Stockfish), running in your browser.</p>
     </form>
   </section>
 
@@ -194,7 +192,6 @@
           <button type="button" class="co-btn co-black" id="coBlack">Black</button>
         </div>
         <p class="status" id="coFeedback" aria-live="polite"></p>
-        <p class="fine co-keys">Keys: W or ← for White, B or → for Black.</p>
       </div>
     </div>
     <div class="card co-stats">
@@ -215,25 +212,23 @@
     <details class="set-more">
       <summary>Voice and sounds</summary>
       <label class="field">Reading voice<select id="voiceMode"></select></label>
-      <p class="fine" id="voiceNote"></p>
       <label class="field">Speed <span class="val" id="voiceRateVal"></span><input type="range" class="range1" id="voiceRate" min="0.6" max="1.6" step="0.1" value="1"></label>
       <label class="switch"><input type="checkbox" id="sfxToggle" checked><span></span>Success and failure sounds</label>
       <button type="button" class="btn" id="voiceTest">Test: “Knight to F six”</button>
     </details>
     <fieldset class="field hotkeys">
-      <legend>Hotkeys <small class="fine">(click one, then press a key)</small></legend>
+      <legend>Hotkeys</legend>
       <div class="hk"><span>Read current move</span><button type="button" class="key" data-hk="read"></button></div>
       <div class="hk"><span>Voice input</span><button type="button" class="key" data-hk="voice"></button></div>
       <div class="hk"><span>Restart (first move)</span><button type="button" class="key" data-hk="first"></button></div>
       <div class="hk"><span>Last move</span><button type="button" class="key" data-hk="last"></button></div>
-      <button type="button" class="link-btn" id="hkDefaults">Reset hotkeys to 1, 2, 3, 4</button>
+      <button type="button" class="link-btn" id="hkDefaults">Reset hotkeys</button>
     </fieldset>
-    <div class="set-row danger-row"><span>Reset data <small class="fine">Clears solved puzzles, the saved game and Color stats, and turns off the Color speaker.</small></span><button type="button" class="btn danger" id="resetData">Reset</button></div>
+    <div class="set-row danger-row"><span>Reset data</span><button type="button" class="btn danger" id="resetData">Reset</button></div>
     <div class="dlg-row"><span></span><button class="btn primary" value="close">Done</button></div>
   </form>
 </dialog>
 
-<footer class="foot">Puzzles from the <a href="https://database.lichess.org/#puzzles" target="_blank" rel="noopener">Lichess puzzle database</a> (CC0). Board by <a href="https://github.com/lichess-org/chessground" target="_blank" rel="noopener">chessground</a>.</footer>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

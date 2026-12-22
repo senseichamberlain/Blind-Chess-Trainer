@@ -35,7 +35,7 @@ export function initColor({ $, store, setBoard }) {
     btn.classList.remove('flash-ok', 'flash-bad'); void btn.offsetWidth; btn.classList.add(right ? 'flash-ok' : 'flash-bad');
     setTimeout(() => btn.classList.remove('flash-ok', 'flash-bad'), 700);
     const card = $('#coCard'); card.classList.toggle('ok', right); card.classList.toggle('bad', !right);
-    $('#coFeedback').textContent = right ? `Right: ${sq} is ${color}.` : `${sq} is ${squareColor(sq)}.`;
+    $('#coFeedback').textContent = right ? '' : `${sq} is ${squareColor(sq)}.`;
     $('#coFeedback').className = 'status ' + (right ? 'ok' : 'bad');
     // On the board (if shown), mark the square that was asked.
     setBoard('color', { highlight: { lastMove: true, check: false, custom: new Map([[sq, right ? 'co-ok' : 'co-bad']]) } });
