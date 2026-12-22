@@ -290,6 +290,7 @@ function renderNotation(flash = false) {
     frag.append(pair, ' ');
     return frag;
   };
+  // Inline text for sidelines (and sidelines inside sidelines).
   const line = (start, container, forceFirst) => {
     let n = start, force = forceFirst;
     while (n) {
@@ -309,7 +310,36 @@ function renderNotation(flash = false) {
       n = n.children[0];
     }
   };
-  if (pz.root.children[0]) line(pz.root.children[0], moves, true);
+  // Main line as a Lichess-style table: move number | White | Black, sidelines on their own row.
+  const grid = document.createElement('div');
+  grid.className = 'mv-grid';
+  const cell = (cls, content) => { const d = document.createElement('div'); d.className = cls; if (content) d.append(content); grid.append(d); return d; };
+  const moveCell = n => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = n.san;
+    if (n.kind === 'main' && colorOf(n.parent.fen) === pz.solverColor) b.classList.add('solver');
+    if (n === pz.cur) { b.classList.add('cur'); if (flash) b.classList.add('flash'); b.setAttribute('aria-current', 'true'); }
+    b.addEventListener('click', () => goTo(n));
+    return b;
+  };
+  let n = pz.root.children[0], open = false;
+  while (n) {
+    const [, side, , , , full] = n.parent.fen.split(' ');
+    if (side === 'w') { cell('idx', full); cell('mv', moveCell(n)); open = true; }
+    else {
+      if (!open) { cell('idx', full); cell('mv dots', '…'); }
+      cell('mv', moveCell(n)); open = false;
+    }
+    const sib = n.parent.children;
+    if (sib[0] === n && sib.length > 1) {
+      if (open) { cell('mv dots', '…'); open = false; }
+      const v = cell('var-row');
+      for (const alt of sib.slice(1)) { const span = document.createElement('span'); span.className = 'var'; line(alt, span, true); v.append(span); }
+    }
+    n = n.children[0];
+  }
+  if (open) cell('mv', '');
+  moves.append(grid);
   const hint = document.createElement('p');
   hint.className = 'hint';
   hint.textContent = shown.puzzles

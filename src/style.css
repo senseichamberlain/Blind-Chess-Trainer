@@ -209,3 +209,20 @@ main{flex:1;width:100%;margin:0 auto;padding:16px}
 
 .notation{position:relative}
 .notation .pair{white-space:nowrap}
+
+/* Notation as a move table (move number | White | Black) */
+.mv-grid{display:grid;grid-template-columns:3em minmax(0,1fr) minmax(0,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.mv-grid .idx{background:var(--soft);color:var(--muted);text-align:center;padding:4px 0;border-bottom:1px solid var(--line)}
+.mv-grid .mv{padding:2px 4px;border-bottom:1px solid var(--line);display:flex;align-items:center}
+.mv-grid .mv button{width:100%;text-align:left;padding:2px 8px;font:inherit;border:0;background:none;color:inherit;border-radius:6px;cursor:pointer}
+.mv-grid .mv button:hover{background:var(--soft)}
+.mv-grid .mv button.cur{background:var(--brass);color:var(--surface)}
+.mv-grid .mv button.solver{font-weight:700}
+.mv-grid .dots{color:var(--muted);padding-left:12px}
+.mv-grid .var-row{grid-column:1 / -1;padding:6px 12px;border-bottom:1px solid var(--line);background:var(--surface);font-size:.85em;color:var(--muted);line-height:1.8}
+.mv-grid .var-row .var{display:block}
+.mv-grid .var-row button{font:inherit;border:0;background:none;color:inherit;padding:0 3px;border-radius:5px;cursor:pointer}
+.mv-grid .var-row .cur{background:var(--brass);color:var(--surface)}
+.stage:not(.with-board) .mv-grid{font-size:22px}
+[data-layout="desktop"] .stage:not(.with-board) .mv-grid{max-width:560px}
+.top-switch{justify-self:start}
