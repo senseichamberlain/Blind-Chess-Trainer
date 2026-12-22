@@ -72,7 +72,7 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
     // Nav buttons
     $('#plPrev').disabled = view === 0;
     $('#plNext').disabled = latest();
-    $('#plLast').disabled = latest();
+    $('#plRead').disabled = hist.length === 0;
     $('#plTakeback').disabled = thinking || hist.length === 0;
     renderNotation(hist);
     renderStatus(g);
@@ -81,7 +81,7 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
   function renderStatus(g) {
     let t = '', kind = '';
     if (over) { t = over; kind = 'ok'; }
-    else if (!latest()) t = 'Looking back at an earlier move. Press Last move to return to the game.';
+    else if (!latest()) t = 'Looking back at an earlier move. Press Next › to return to the game.';
     else if (thinking) t = '';
     else if (colorOf(g.fen()) === you) t = g.inCheck() ? 'Check! Your move.' : 'Your move.';
     const s = $('#plStatus'); s.textContent = t; s.className = 'status' + (kind ? ' ' + kind : '');
@@ -209,7 +209,7 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
     if (!pick.piece || !pick.file || !pick.rank) return;
     if (over) { say('The game is over. Start a new game below.'); return flashPick('bad'); }
     if (thinking) { say('Wait for the computer to move.'); return flashPick('bad'); }
-    if (!latest()) { say('Go to the last move to keep playing.'); return flashPick('bad'); }
+    if (!latest()) { say('Step forward to the latest move to keep playing.'); return flashPick('bad'); }
     const to = pick.file + pick.rank;
     const options = game.moves({ verbose: true }).filter(m => m.piece === pick.piece && m.to === to);
     if (!options.length) { say(`No ${pieceName(pick.piece).toLowerCase()} can move to ${to}.`); return flashPick('bad'); }
@@ -257,7 +257,16 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
   $('#plTakeback').addEventListener('click', takeBack);
   $('#plPrev').addEventListener('click', () => { if (view > 0) { view--; render(); } });
   $('#plNext').addEventListener('click', () => { if (!latest()) { view++; render(); } });
-  $('#plLast').addEventListener('click', () => { view = game.history().length; render(); });
+  // Speaker in the nav row: reads the highlighted move aloud, then steps to the next move.
+  $('#plRead').addEventListener('click', () => {
+    const hist = game.history();
+    if (!hist.length) return;
+    if (!canSpeak()) return say('This browser cannot read moves aloud.');
+    const target = Math.max(1, view);
+    speak(sanToWords(hist[target - 1]));
+    view = Math.min(target + 1, hist.length);
+    clearPick(); render();
+  });
   // Speaker toggle: when on, each computer move is read aloud as it is played.
   function syncSpeak() {
     const b = $('#plSpeak'), on = !!settings.speak;
