@@ -9,7 +9,7 @@ const pieceName = c => PIECES.find(p => p[0] === c)[1];
 const uciOf = m => m.from + m.to + (m.promotion || '');
 const colorOf = fen => (fen.split(' ')[1] === 'w' ? 'white' : 'black');
 
-export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
+export function initPlay({ $, $$, store, setBoard, isActive, isShown, legalDests }) {
   let engine = null;
   let game = new Chess();        // the real game
   let view = 0;                  // ply being viewed (0 = start); game.history().length = latest
@@ -94,21 +94,27 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
       p.textContent = you === 'white' ? 'Make your first move with the grid below.' : 'The computer is about to make the first move.';
       box.replaceChildren(p); return;
     }
-    const grid = document.createElement('div'); grid.className = 'mv-grid';
-    const cell = (cls, content) => { const d = document.createElement('div'); d.className = cls; if (content != null) d.append(content); grid.append(d); };
+    // One row per move number. With the board hidden the newest row goes on top,
+    // so the latest moves stay in view right above the input grid.
+    const rows = [];
+    const cell = (cls, content) => { const d = document.createElement('div'); d.className = cls; if (content != null) d.append(content); rows.at(-1).push(d); };
     hist.forEach((m, i) => {
       const ply = i + 1;
       const b = document.createElement('button'); b.type = 'button'; b.textContent = m.san;
       if (m.color === you[0]) b.classList.add('solver');
       if (ply === view) { b.classList.add('cur'); b.setAttribute('aria-current', 'true'); }
       b.addEventListener('click', () => { view = ply; clearPick(); render(); });
-      if (m.color === 'w') { cell('idx', String(Math.floor(i / 2) + 1)); cell('mv', b); }
-      else { if (i === 0) { cell('idx', '1'); cell('mv dots', '…'); } cell('mv', b); }
+      if (m.color === 'w') { rows.push([]); cell('idx', String(Math.floor(i / 2) + 1)); cell('mv', b); }
+      else { if (i === 0) { rows.push([]); cell('idx', '1'); cell('mv dots', '…'); } cell('mv', b); }
     });
     if (hist[hist.length - 1].color === 'w') cell('mv', '');
+    const newestFirst = !isShown();
+    const grid = document.createElement('div'); grid.className = 'mv-grid' + (newestFirst ? ' newest-first' : '');
+    (newestFirst ? rows.reverse() : rows).forEach(r => grid.append(...r));
     box.replaceChildren(grid);
     const cur = box.querySelector('.cur');
-    if (cur && box.scrollHeight > box.clientHeight) box.scrollTop = cur.offsetTop - box.clientHeight / 2;
+    if (newestFirst) box.scrollTop = 0;
+    else if (cur && box.scrollHeight > box.clientHeight) box.scrollTop = cur.offsetTop - box.clientHeight / 2;
   }
 
   /* ---------- Game flow ---------- */
