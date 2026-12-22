@@ -192,7 +192,7 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
     }
   }
   function syncGrid() {
-    for (const col of ['piece', 'file', 'rank']) $$(`#plGrid [data-col="${col}"] button`).forEach(b => b.setAttribute('aria-checked', String(b.dataset.val === pick[col])));
+    for (const col of ['piece', 'file', 'rank']) $$(`#plGrid [data-col="${col}"] button[data-val]`).forEach(b => b.setAttribute('aria-checked', String(b.dataset.val === pick[col])));
     $('#plPick').textContent = pick.piece || pick.file || pick.rank
       ? `${pick.piece ? pieceName(pick.piece) : '—'} ${pick.file || '·'}${pick.rank || '·'}`
       : 'Choose a piece, a letter and a number';

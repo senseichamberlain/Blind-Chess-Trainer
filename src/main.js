@@ -407,7 +407,7 @@ function buildGrid() {
   }
 }
 function syncGrid() {
-  for (const col of ['piece', 'file', 'rank']) $$(`#pzGrid [data-col="${col}"] button`).forEach(b => b.setAttribute('aria-checked', String(b.dataset.val === pick[col])));
+  for (const col of ['piece', 'file', 'rank']) $$(`#pzGrid [data-col="${col}"] button[data-val]`).forEach(b => b.setAttribute('aria-checked', String(b.dataset.val === pick[col])));
   $('#pzPick').textContent = pick.piece || pick.file || pick.rank
     ? `${pick.piece ? pieceName(pick.piece) : '—'} ${pick.file || '·'}${pick.rank || '·'}`
     : 'Choose a piece, a letter and a number';
