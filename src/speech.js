@@ -93,8 +93,16 @@ export function stop() {
 export function autoChoice() { return edgeAva() ? 'edge' : azureDown ? 'browser' : 'azure'; }
 
 /** Read text aloud with the chosen voice; falls back so something is always heard. */
+// Spoken form: a lone capital "A" (the a-file) is read as the article "uh", so say "Ay".
+const forEar = text => text.replace(/\bA\b/g, 'Ay');
+
+// Voices read a lone "A" as the word "a" ("uh seven"); spell the letter the way it is said.
+const forSpeech = t => t.replace(/\bA(?= (one|two|three|four|five|six|seven|eight)\b)/g, 'Ay');
+
 export async function speak(text) {
   if (!text) { stop(); return; }
+  text = forSpeech(text);
+  text = forEar(text);
   const s = getVoiceSettings();
   const mode = s.mode === 'auto' ? autoChoice() : s.mode;
   if (mode === 'azure' && await speakAzure(text, s)) return;
