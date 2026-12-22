@@ -361,3 +361,18 @@ main{flex:1;width:100%;margin:0 auto;padding:16px}
 .btn.danger{border-color:var(--danger);color:var(--danger)}
 .dlg{max-height:90vh;overflow:auto}
 .mic-slot{margin-top:6px}
+/* Desktop scrolling: the left column fits the window. The move grid stays put and the
+   notation box scrolls on its own; the right column scrolls with the page. */
+[data-layout="desktop"] #panel-puzzles>.stage,[data-layout="desktop"] #panel-play>.stage{max-height:calc(100dvh - 100px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+[data-layout="desktop"] #pzStage .note-col,[data-layout="desktop"] #plStage .note-col{display:flex;flex-direction:column;max-height:calc(100dvh - 100px);min-height:0}
+[data-layout="desktop"] #pzStage .note-col>*,[data-layout="desktop"] #plStage .note-col>*{flex:none}
+[data-layout="desktop"] #pzStage .note-col>.note-box,[data-layout="desktop"] #plStage .note-col>.notation{flex:1 1 auto;min-height:140px;display:flex;flex-direction:column}
+[data-layout="desktop"] #pzStage .note-box>.notation{flex:1 1 auto;min-height:0}
+[data-layout="desktop"] #pzStage .notation,[data-layout="desktop"] #plStage .notation{min-height:140px;max-height:none;overflow:auto;overscroll-behavior:contain}
+[data-layout="desktop"] .stage.with-board .board-wrap{max-width:min(640px,calc(100dvh - 130px))}
+@media (max-height:860px){
+  [data-layout="desktop"] .note-col .move-grid button:not(.grid-mic){min-height:0;height:34px;padding-block:0;line-height:1}
+  [data-layout="desktop"] .note-col .move-grid,[data-layout="desktop"] .note-col .move-grid .col,[data-layout="desktop"] .piece-wrap{gap:4px}
+  [data-layout="desktop"] .move-grid .grid-mic{width:68px;height:68px}
+  [data-layout="desktop"] .note-col .grid-card{padding:12px 16px}
+}
