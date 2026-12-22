@@ -233,6 +233,18 @@ function playMove(uci, { fromGrid = false } = {}) {
     if (fromGrid) flashPick('bad'); else goTo(cur); // grid: red flash then clear; board: snap back
     return false;
   }
+  // Replaying a finished puzzle: entering a solution move again walks the line
+  // (opponent replies play themselves) and the last one replays the win.
+  const replay = (pz.solved || pz.revealed) && colorOf(cur.fen) === pz.solverColor
+    && cur.children.find(c => c.kind === 'main' && c.uci === uciOf(m));
+  if (replay) {
+    if (fromGrid) flashPick('ok');
+    goTo(replay);
+    const reply = replay.children.find(c => c.kind === 'main');
+    if (reply) setTimeout(() => { if (pz && pz.cur === replay) goTo(reply, { flash: true }); }, 600);
+    else if (replay === pz.live) celebrate();
+    return true;
+  }
   // The grid only answers the puzzle: no sidelines from the buttons.
   if (fromGrid) { flashPick('bad'); return false; }
   // Free move: extends the main line once the puzzle is done, otherwise a sideline.
