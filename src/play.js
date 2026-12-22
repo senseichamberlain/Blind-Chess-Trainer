@@ -89,12 +89,10 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
 
   function renderNotation(hist) {
     const box = $('#plNotation');
-    const head = document.createElement('h3');
-    head.textContent = `You (${you === 'white' ? 'White' : 'Black'}) vs Stockfish · Elo ${game.__elo || settings.elo}`;
     if (!hist.length) {
       const p = document.createElement('p'); p.className = 'muted';
       p.textContent = you === 'white' ? 'Make your first move with the grid below.' : 'The computer is about to make the first move.';
-      box.replaceChildren(head, p); return;
+      box.replaceChildren(p); return;
     }
     const grid = document.createElement('div'); grid.className = 'mv-grid';
     const cell = (cls, content) => { const d = document.createElement('div'); d.className = cls; if (content != null) d.append(content); grid.append(d); };
@@ -108,7 +106,7 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
       else { if (i === 0) { cell('idx', '1'); cell('mv dots', '…'); } cell('mv', b); }
     });
     if (hist[hist.length - 1].color === 'w') cell('mv', '');
-    box.replaceChildren(head, grid);
+    box.replaceChildren(grid);
     const cur = box.querySelector('.cur');
     if (cur && box.scrollHeight > box.clientHeight) box.scrollTop = cur.offsetTop - box.clientHeight / 2;
   }
@@ -136,7 +134,7 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
     const seq = ++thinkSeq;
     if (!engine) engine = new Engine();
     const started = Date.now();
-    const { opts, go } = strength(game.__elo || settings.elo);
+    const { opts, go } = strength(settings.elo); // the slider applies right away, even mid-game
     engine.bestMove(game.fen(), opts, go, uci => {
       if (seq !== thinkSeq) return;
       const wait = Math.max(0, 500 - (Date.now() - started)); // never reply instantly

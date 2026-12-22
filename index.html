@@ -151,14 +151,13 @@
       <div class="grid-foot"><button type="button" class="link-btn" id="plTakeback">Take back</button></div>
     </div>
     <form class="card" id="plSetup" onsubmit="return false">
-      <h2>New game</h2>
       <fieldset class="field">
         <legend>Computer strength <span class="val">Elo <span id="plEloVal"></span></span></legend>
         <input type="range" class="range1" id="plElo" min="600" max="3000" step="50" value="1500" aria-label="Computer Elo">
         <div class="range-ends"><span>600</span><span>3000</span></div>
       </fieldset>
       <fieldset class="field">
-        <legend>You play</legend>
+        <legend>You play <span class="val">(next game)</span></legend>
         <div class="chips" id="plSide">
           <label><input type="radio" name="plSide" value="white" checked><span>White</span></label>
           <label><input type="radio" name="plSide" value="black"><span>Black</span></label>
