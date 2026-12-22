@@ -1,5 +1,6 @@
 // Color drill: a random square is named; answer White or Black.
 import { speak, squareWords } from './speech.js';
+import { success, failure } from './sfx.js';
 
 const FILES = 'abcdefgh';
 export const squareColor = sq => ((FILES.indexOf(sq[0]) + +sq[1]) % 2 === 1 ? 'black' : 'white'); // a1 is dark, h1 light
@@ -25,6 +26,7 @@ export function initColor({ $, store, setBoard }) {
     if (busy || !sq) return;
     busy = true;
     const right = squareColor(sq) === color;
+    (right ? success : failure)();
     const ms = performance.now() - asked;
     run.total++;
     if (right) { run.right++; run.streak++; run.times.push(ms); if (run.streak > stats.best) { stats.best = run.streak; store.set('colorStats', stats); } }

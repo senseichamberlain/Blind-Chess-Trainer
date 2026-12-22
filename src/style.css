@@ -233,7 +233,7 @@ main{flex:1;width:100%;margin:0 auto;padding:16px}
 .next-puzzle.to-move:disabled{opacity:1;cursor:default;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .skip{justify-self:center;min-height:32px;padding:2px 8px;font-size:14px;margin-top:-6px;text-decoration:underline;text-underline-offset:3px}
 .skip[hidden]{display:none}
-.np-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+.np-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .hint{padding-inline:20px}
 .hint[hidden]{display:none}
 .speak{padding-inline:14px;display:inline-grid;place-items:center}
@@ -332,3 +332,12 @@ main{flex:1;width:100%;margin:0 auto;padding:16px}
 @media (max-width:440px){[data-layout="mobile"] #layoutLabel{display:none}}
 .piece-wrap{display:grid;gap:6px;align-content:start}
 .grid-mic{width:100%;justify-content:center;border-radius:10px;min-height:40px;font-size:15px}
+[data-layout="desktop"] #pzStage:not(.with-board) .note-col,[data-layout="desktop"] #plStage:not(.with-board) .note-col{max-width:640px}
+.grid-head .pick{min-width:0;flex:1}
+.grid-head .link-btn{flex:none}
+.stage.with-board .note-col .grid-card{padding:12px}
+.stage.with-board .note-col .move-grid{gap:6px}
+.note-box{position:relative}
+.note-speak{position:absolute;top:10px;right:10px;z-index:2;min-height:40px;padding:6px 12px}
+#pzNotation h3{padding-right:64px;min-height:24px}
+[data-layout="desktop"] #pzStage.with-board{grid-template-columns:minmax(0,1fr) 270px}

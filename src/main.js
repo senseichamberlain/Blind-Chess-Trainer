@@ -3,6 +3,7 @@ import { Chess } from 'chess.js';
 import { sanToWords, speak, canSpeak, getVoiceSettings, setVoiceSettings, browserVoices, onVoicesChanged, autoChoice } from './speech.js';
 import { parseMove, parseColor, canListen, listen, stopListening, isListening } from './voice.js';
 import { initColor } from './color.js';
+import { success, failure, sfxOn, setSfx } from './sfx.js';
 import { Engine, winShare, evalLabel } from './engine.js';
 import { initPlay } from './play.js';
 import 'chessground/assets/chessground.base.css';
@@ -221,7 +222,7 @@ function playMove(uci, { fromGrid = false } = {}) {
     if (uciOf(m) === pz.sol[pz.step] || (lastStep && g.isCheckmate())) {
       const n = addChild(cur, m, 'main');
       pz.live = n; pz.step++;
-      if (fromGrid) flashPick('ok');
+      if (fromGrid) flashPick('ok'); else success();
       goTo(n);
       if (pz.step >= pz.sol.length) { finishPuzzle(true); return true; }
       setStatus('Correct. Keep going…', 'ok');
@@ -236,7 +237,7 @@ function playMove(uci, { fromGrid = false } = {}) {
     }
     pz.mistakes++;
     setStatus(`${m.san} isn't the move. Try again.`, 'bad');
-    if (fromGrid) flashPick('bad'); else goTo(cur); // grid: red flash then clear; board: snap back
+    if (fromGrid) flashPick('bad'); else { failure(); goTo(cur); } // grid: red flash then clear; board: snap back
     return false;
   }
   // Replaying a finished puzzle: entering a solution move again walks the line
@@ -244,7 +245,7 @@ function playMove(uci, { fromGrid = false } = {}) {
   const replay = (pz.solved || pz.revealed) && colorOf(cur.fen) === pz.solverColor
     && cur.children.find(c => c.kind === 'main' && c.uci === uciOf(m));
   if (replay) {
-    if (fromGrid) flashPick('ok');
+    if (fromGrid) flashPick('ok'); else success();
     goTo(replay);
     const reply = replay.children.find(c => c.kind === 'main');
     if (reply) setTimeout(() => { if (pz && pz.cur === replay) goTo(reply, { flash: true }); }, 600);
@@ -266,10 +267,10 @@ function finishPuzzle(solved) {
   store.set('done', done);
   setStatus(solved ? '' : 'Solution shown.');
   renderNotation();
-  if (solved) celebrate();
   renderList();
   updateNextBtn();
   updateEval();
+  if (solved) celebrate(); // last, once the layout above the notation has settled
 }
 
 function revealSolution() {
@@ -415,6 +416,7 @@ function syncGrid() {
 function clearPick() { pick.piece = pick.file = pick.rank = null; syncGrid(); $('#pzChoice').hidden = true; }
 // Lights the chosen buttons green (right) or red (wrong), then clears the choice.
 function flashPick(kind) {
+  (kind === 'ok' ? success : failure)();
   const btns = ['piece', 'file', 'rank'].map(c => pick[c] && $(`#pzGrid [data-col="${c}"] [data-val="${pick[c]}"]`)).filter(Boolean);
   clearPick();
   btns.forEach(b => { b.classList.remove('flash-ok', 'flash-bad'); void b.offsetWidth; b.classList.add(`flash-${kind}`); });
@@ -422,11 +424,11 @@ function flashPick(kind) {
 }
 // Solved: a checkmark draws itself over the notation.
 function celebrate() {
-  const col = $('#pzNotation').parentElement, note = $('#pzNotation');
+  const col = $('#pzNotation').closest('.note-col'), note = $('#pzNotation');
   col.querySelector('.solved-check')?.remove();
   const o = document.createElement('div');
   o.className = 'solved-check'; o.setAttribute('role', 'img'); o.setAttribute('aria-label', 'Solved');
-  o.style.top = note.offsetTop + 'px'; o.style.height = note.offsetHeight + 'px';
+  o.style.top = (note.getBoundingClientRect().top - col.getBoundingClientRect().top) + 'px'; o.style.height = note.offsetHeight + 'px';
   o.innerHTML = '<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>';
   col.append(o);
   setTimeout(() => o.remove(), 1900);
@@ -695,6 +697,7 @@ function fillVoices() {
   sel.replaceChildren(...opts.map(([v, l]) => new Option(l, v)));
   sel.value = s.mode === 'browser' ? 'browser:' + s.browserVoice : s.mode;
   if (!sel.value) sel.value = 'auto';
+  $('#sfxToggle').checked = sfxOn();
   $('#voiceRate').value = s.rate;
   $('#voiceRateVal').textContent = s.rate.toFixed(1) + '×';
   const now = { edge: 'Ava built into Edge (free)', azure: 'Ava from Azure', browser: 'this browser’s own voice' }[autoChoice()];
@@ -714,6 +717,7 @@ $('#voiceBtn').addEventListener('click', () => { fillVoices(); dlg.showModal(); 
 $('#voiceMode').addEventListener('change', saveVoice);
 $('#voiceRate').addEventListener('input', saveVoice);
 $('#voiceTest').addEventListener('click', () => speak('Knight to F six'));
+$('#sfxToggle').addEventListener('change', e => { setSfx(e.target.checked); if (e.target.checked) success(); });
 onVoicesChanged(() => { if (dlg.open) fillVoices(); });
 
 /* ---------- Offline: cache the app so it opens without a connection ---------- */

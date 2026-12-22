@@ -46,24 +46,26 @@
         <div class="np-row">
           <button type="button" class="btn next-puzzle" id="pzNextPuzzle">Next puzzle ›</button>
           <button type="button" class="btn hint" id="pzHint">Hint</button>
-          <button type="button" class="btn speak" id="pzSpeak" aria-label="Read the move aloud, then go to the next move" title="Read the move aloud, then go to the next move">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-          </button>
         </div>
         <button type="button" class="link-btn skip" id="pzSkip">Next puzzle</button>
         <p class="status" id="pzStatus" aria-live="polite"></p>
-        <div class="notation" id="pzNotation" aria-live="polite"><p class="muted">Pick a puzzle from the list to start.</p></div>
+        <div class="card grid-card" id="pzGridCard">
+          <div class="grid-head"><span class="pick" id="pzPick">Choose a piece, a letter and a number</span><span class="head-btns"><button type="button" class="link-btn" id="pzClear">Clear</button></span></div>
+          <div class="move-grid" id="pzGrid" role="group" aria-label="Move input">
+            <div class="piece-wrap"><div class="col" data-col="piece" role="radiogroup" aria-label="Piece"></div><div class="mic-slot"><button type="button" class="mic grid-mic" id="pzMic" aria-pressed="false" title="Voice input: say a move, like “knight f6”" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Voice</span></button></div></div>
+            <div class="col" data-col="file" role="radiogroup" aria-label="Letter"></div>
+            <div class="col" data-col="rank" role="radiogroup" aria-label="Number"></div>
+          </div>
+          <div class="choice" id="pzChoice" hidden></div>
+          <div class="grid-foot"><button type="button" class="link-btn" id="pzReveal">Show solution</button></div>
+        </div>
+        <div class="note-box">
+          <div class="notation" id="pzNotation" aria-live="polite"><p class="muted">Pick a puzzle from the list to start.</p></div>
+          <button type="button" class="btn speak note-speak" id="pzSpeak" aria-label="Read the move aloud, then go to the next move" title="Read the move aloud, then go to the next move">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          </button>
+        </div>
       </div>
-    </div>
-    <div class="card grid-card" id="pzGridCard">
-      <div class="grid-head"><span class="pick" id="pzPick">Choose a piece, a letter and a number</span><span class="head-btns"><button type="button" class="link-btn" id="pzClear">Clear</button></span></div>
-      <div class="move-grid" id="pzGrid" role="group" aria-label="Move input">
-        <div class="piece-wrap"><div class="col" data-col="piece" role="radiogroup" aria-label="Piece"></div><div class="mic-slot"><button type="button" class="mic grid-mic" id="pzMic" aria-pressed="false" title="Voice input: say a move, like “knight f6”" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Voice</span></button></div></div>
-        <div class="col" data-col="file" role="radiogroup" aria-label="Letter"></div>
-        <div class="col" data-col="rank" role="radiogroup" aria-label="Number"></div>
-      </div>
-      <div class="choice" id="pzChoice" hidden></div>
-      <div class="grid-foot"><button type="button" class="link-btn" id="pzReveal">Show solution</button></div>
     </div>
 
     <div class="card" id="noData" hidden>
@@ -141,18 +143,18 @@
           <button type="button" class="btn" id="plNext">Next ›</button>
         </div>
         <p class="status" id="plStatus" aria-live="polite"></p>
+        <div class="card grid-card" id="plGridCard">
+          <div class="grid-head"><span class="pick" id="plPick">Choose a piece, a letter and a number</span><span class="head-btns"><button type="button" class="link-btn" id="plClear">Clear</button></span></div>
+          <div class="move-grid" id="plGrid" role="group" aria-label="Move input">
+            <div class="piece-wrap"><div class="col" data-col="piece" role="radiogroup" aria-label="Piece"></div><div class="mic-slot"><button type="button" class="mic grid-mic" id="plMic" aria-pressed="false" title="Voice input: say a move, like “knight f6”" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Voice</span></button></div></div>
+            <div class="col" data-col="file" role="radiogroup" aria-label="Letter"></div>
+            <div class="col" data-col="rank" role="radiogroup" aria-label="Number"></div>
+          </div>
+          <div class="choice" id="plChoice" hidden></div>
+          <div class="grid-foot"><button type="button" class="link-btn" id="plTakeback">Take back</button></div>
+        </div>
         <div class="notation" id="plNotation"></div>
       </div>
-    </div>
-    <div class="card grid-card" id="plGridCard">
-      <div class="grid-head"><span class="pick" id="plPick">Choose a piece, a letter and a number</span><span class="head-btns"><button type="button" class="link-btn" id="plClear">Clear</button></span></div>
-      <div class="move-grid" id="plGrid" role="group" aria-label="Move input">
-        <div class="piece-wrap"><div class="col" data-col="piece" role="radiogroup" aria-label="Piece"></div><div class="mic-slot"><button type="button" class="mic grid-mic" id="plMic" aria-pressed="false" title="Voice input: say a move, like “knight f6”" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Voice</span></button></div></div>
-        <div class="col" data-col="file" role="radiogroup" aria-label="Letter"></div>
-        <div class="col" data-col="rank" role="radiogroup" aria-label="Number"></div>
-      </div>
-      <div class="choice" id="plChoice" hidden></div>
-      <div class="grid-foot"><button type="button" class="link-btn" id="plTakeback">Take back</button></div>
     </div>
     <form class="card" id="plSetup" onsubmit="return false">
       <fieldset class="field">
@@ -214,6 +216,7 @@
     <label class="field">Speed <span class="val" id="voiceRateVal"></span>
       <input type="range" class="range1" id="voiceRate" min="0.6" max="1.6" step="0.1" value="1">
     </label>
+    <label class="switch"><input type="checkbox" id="sfxToggle" checked><span></span>Success and failure sounds</label>
     <div class="dlg-row">
       <button type="button" class="btn" id="voiceTest">Test: “Knight to F six”</button>
       <button class="btn primary" value="close">Done</button>

@@ -3,6 +3,7 @@
 import { Chess } from 'chess.js';
 import { Engine } from './engine.js';
 import { sanToWords, speak, canSpeak } from './speech.js';
+import { success, failure } from './sfx.js';
 
 const PIECES = [['k', 'King'], ['q', 'Queen'], ['r', 'Rook'], ['b', 'Bishop'], ['n', 'Knight'], ['p', 'Pawn']];
 const pieceName = c => PIECES.find(p => p[0] === c)[1];
@@ -199,6 +200,7 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
   }
   function clearPick() { pick.piece = pick.file = pick.rank = null; syncGrid(); $('#plChoice').hidden = true; }
   function flashPick(kind) {
+    (kind === 'ok' ? success : failure)();
     const btns = ['piece', 'file', 'rank'].map(c => pick[c] && $(`#plGrid [data-col="${c}"] [data-val="${pick[c]}"]`)).filter(Boolean);
     clearPick();
     btns.forEach(b => { b.classList.remove('flash-ok', 'flash-bad'); void b.offsetWidth; b.classList.add(`flash-${kind}`); });
