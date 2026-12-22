@@ -278,3 +278,8 @@ main{flex:1;width:100%;margin:0 auto;padding:16px}
 .brand{display:flex;align-items:center;gap:10px}
 .brand img{width:36px;height:36px;border-radius:9px;flex:none}
 [data-layout="mobile"] .brand img{width:32px;height:32px;border-radius:8px}
+.lm-speak{width:auto;min-width:64px;height:auto;padding:8px 10px;border-radius:14px;gap:2px;opacity:.6}
+.lm-speak[aria-pressed="true"]{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
+.lm-speak .ic-on,.lm-speak[aria-pressed="true"] .ic-off{display:none}
+.lm-speak[aria-pressed="true"] .ic-on{display:block}
+.lm-speak-lbl{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}

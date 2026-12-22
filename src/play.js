@@ -73,7 +73,6 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
     $('#plPrev').disabled = view === 0;
     $('#plNext').disabled = latest();
     $('#plLast').disabled = latest();
-    $('#plSpeak').disabled = !lastComp;
     $('#plTakeback').disabled = thinking || hist.length === 0;
     renderNotation(hist);
     renderStatus(g);
@@ -147,6 +146,7 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
         try { game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); } catch { render(); return; }
         view = game.history().length;
         checkOver(); save(); render({ flash: true });
+        if (settings.speak) { const m = game.history({ verbose: true }).at(-1); speak(sanToWords(m.san) + (over ? '. ' + over : '')); }
       }, wait);
     });
   }
@@ -258,12 +258,22 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
   $('#plPrev').addEventListener('click', () => { if (view > 0) { view--; render(); } });
   $('#plNext').addEventListener('click', () => { if (!latest()) { view++; render(); } });
   $('#plLast').addEventListener('click', () => { view = game.history().length; render(); });
+  // Speaker toggle: when on, each computer move is read aloud as it is played.
+  function syncSpeak() {
+    const b = $('#plSpeak'), on = !!settings.speak;
+    b.setAttribute('aria-pressed', String(on));
+    b.title = `Read moves aloud: ${on ? 'on' : 'off'}`;
+    b.querySelector('.lm-speak-lbl').textContent = on ? 'On' : 'Off';
+  }
   $('#plSpeak').addEventListener('click', () => {
-    const last = [...game.history({ verbose: true })].reverse().find(m => m.color !== you[0]);
-    if (!last) return;
     if (!canSpeak()) return say('This browser cannot read moves aloud.');
-    speak(sanToWords(last.san));
+    settings.speak = !settings.speak; store.set('play', settings); syncSpeak();
+    if (settings.speak) {
+      const last = [...game.history({ verbose: true })].reverse().find(m => m.color !== you[0]);
+      speak(last ? sanToWords(last.san) : 'Moves will be read aloud.');
+    } else speak('');
   });
+  syncSpeak();
   addEventListener('keydown', e => {
     if (!isActive() || e.target.closest('input,select,textarea')) return;
     if (e.key === 'ArrowLeft' && view > 0) { e.preventDefault(); view--; render(); }

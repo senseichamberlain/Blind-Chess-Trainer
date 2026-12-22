@@ -41,9 +41,10 @@ if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.addEventListener
 export const canSpeak = () => 'speechSynthesis' in window;
 
 export function speak(text) {
-  if (!canSpeak() || !text) return;
+  if (!canSpeak()) return;
   try {
   speechSynthesis.cancel();
+  if (!text) return;
   const u = new SpeechSynthesisUtterance(text);
   if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-US';
   u.rate = 0.95;
