@@ -341,4 +341,5 @@ main{flex:1;width:100%;margin:0 auto;padding:16px}
 .note-speak{position:absolute;top:10px;right:10px;z-index:2;min-height:40px;padding:6px 12px}
 #pzNotation h3{padding-right:64px;min-height:24px}
 [data-layout="desktop"] #pzStage.with-board{grid-template-columns:minmax(0,1fr) 270px}
-.note-speak{width:44px;height:44px;min-height:44px;padding:0;border-radius:6px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:0 2px 6px rgb(0 0 0/.25)}
+.move-grid .grid-mic{border-radius:3px;background:var(--brass);border-color:var(--brass);color:var(--surface);font-weight:700}
+.move-grid .grid-mic[aria-pressed="true"]{background:var(--danger);border-color:var(--danger);color:#fff}
