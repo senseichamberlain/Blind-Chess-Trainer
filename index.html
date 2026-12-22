@@ -42,6 +42,7 @@
     <div class="stage" id="pzStage">
       <div class="board-wrap has-eval" data-board="puzzles" hidden><div class="evalbar" id="evalBar" title="Evaluation"><div class="fill"></div><span class="lbl"></span></div><div class="board"></div></div>
       <div class="note-col">
+        <div class="input-col">
         <div class="np-row">
           <button type="button" class="btn next-puzzle" id="pzNextPuzzle">Next puzzle ›</button>
           <button type="button" class="btn hint" id="pzHint">Hint</button>
@@ -57,6 +58,7 @@
           </div>
           <div class="choice" id="pzChoice" hidden></div>
           <div class="grid-foot"><button type="button" class="link-btn" id="pzReveal">Show solution</button></div>
+        </div>
         </div>
         <div class="note-box">
           <div class="notation" id="pzNotation" aria-live="polite"></div>
@@ -130,6 +132,7 @@
     <div class="stage" id="plStage">
       <div class="board-wrap" data-board="play" hidden><div class="board"></div></div>
       <div class="note-col">
+        <div class="input-col">
         <div class="last-move" id="plLastMove" aria-live="polite">
           <div class="lm-text"><span class="lm-label" id="plLmLabel">Computer's move</span><span class="lm-san" id="plLmSan">–</span><span class="lm-words" id="plLmWords"></span></div>
           <button type="button" class="lm-speak" id="plSpeak" aria-pressed="false" aria-label="Read the computer's moves aloud" title="Read moves aloud: off">
@@ -153,6 +156,7 @@
           </div>
           <div class="choice" id="plChoice" hidden></div>
           <div class="grid-foot"><button type="button" class="link-btn" id="plTakeback">Take back</button></div>
+        </div>
         </div>
         <div class="notation" id="plNotation"></div>
       </div>

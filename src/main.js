@@ -419,11 +419,11 @@ function flashPick(kind) {
 }
 // Solved: a checkmark draws itself over the notation.
 function celebrate() {
-  const col = $('#pzNotation').closest('.note-col'), note = $('#pzNotation');
+  const col = $('#pzNotation').parentElement; // .note-box, positioned
   col.querySelector('.solved-check')?.remove();
   const o = document.createElement('div');
   o.className = 'solved-check'; o.setAttribute('role', 'img'); o.setAttribute('aria-label', 'Solved');
-  o.style.top = (note.getBoundingClientRect().top - col.getBoundingClientRect().top) + 'px'; o.style.height = note.offsetHeight + 'px';
+  o.style.top = '0'; o.style.bottom = '0';
   o.innerHTML = '<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>';
   col.append(o);
   setTimeout(() => o.remove(), 1900);

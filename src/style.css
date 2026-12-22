@@ -137,7 +137,6 @@ main{flex:1;width:100%;margin:0 auto;padding:16px}
 .stage .board-wrap{max-width:640px;margin:0}
 .notation{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;font-family:var(--mono);font-size:17px;line-height:1.5;min-height:120px}
 .stage:not(.with-board) .notation{font-size:24px;padding:24px;min-height:320px}
-[data-layout="desktop"] .stage.with-board .notation{max-height:640px;overflow:auto}
 .notation h3{font-family:var(--body);font-size:14px;font-weight:600;color:var(--muted);margin:0 0 8px;letter-spacing:.02em}
 .mv-list{display:flex;flex-wrap:wrap;gap:2px 18px}
 .mv-row{display:grid;grid-template-columns:2.6em 4.2em 4.2em;align-items:baseline}
@@ -361,15 +360,15 @@ main{flex:1;width:100%;margin:0 auto;padding:16px}
 .btn.danger{border-color:var(--danger);color:var(--danger)}
 .dlg{max-height:90vh;overflow:auto}
 .mic-slot{margin-top:6px}
-/* Desktop scrolling: the left column fits the window. The move grid stays put and the
-   notation box scrolls on its own; the right column scrolls with the page. */
-[data-layout="desktop"] #panel-puzzles>.stage,[data-layout="desktop"] #panel-play>.stage{max-height:calc(100dvh - 100px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
-[data-layout="desktop"] #pzStage .note-col,[data-layout="desktop"] #plStage .note-col{display:flex;flex-direction:column;max-height:calc(100dvh - 100px);min-height:0}
-[data-layout="desktop"] #pzStage .note-col>*,[data-layout="desktop"] #plStage .note-col>*{flex:none}
-[data-layout="desktop"] #pzStage .note-col>.note-box,[data-layout="desktop"] #plStage .note-col>.notation{flex:1 1 auto;min-height:140px;display:flex;flex-direction:column}
-[data-layout="desktop"] #pzStage .note-box>.notation{flex:1 1 auto;min-height:0}
-[data-layout="desktop"] #pzStage .notation,[data-layout="desktop"] #plStage .notation{min-height:140px;max-height:none;overflow:auto;overscroll-behavior:contain}
-[data-layout="desktop"] .stage.with-board .board-wrap{max-width:min(640px,calc(100dvh - 130px))}
+/* Desktop: the whole page scrolls together; the notation shows every move.
+   With the board on: board and input side by side, lined up at the bottom, notation underneath. */
+[data-layout="desktop"] #panel-puzzles>.stage,[data-layout="desktop"] #panel-play>.stage{position:static}
+[data-layout="desktop"] #pzStage .notation,[data-layout="desktop"] #plStage .notation{max-height:none;overflow:visible}
+.input-col{display:grid;gap:12px;align-content:start}
+[data-layout="desktop"] .stage.with-board .note-col{display:contents}
+[data-layout="desktop"] .stage.with-board .board-wrap{grid-column:1;grid-row:1;align-self:end}
+[data-layout="desktop"] .stage.with-board .input-col{grid-column:2;grid-row:1;align-self:end}
+[data-layout="desktop"] .stage.with-board .note-box,[data-layout="desktop"] .stage.with-board #plNotation{grid-column:1 / -1;grid-row:2}
 @media (max-height:860px){
   [data-layout="desktop"] .note-col .move-grid button:not(.grid-mic){min-height:0;height:34px;padding-block:0;line-height:1}
   [data-layout="desktop"] .note-col .move-grid,[data-layout="desktop"] .note-col .move-grid .col,[data-layout="desktop"] .piece-wrap{gap:4px}
