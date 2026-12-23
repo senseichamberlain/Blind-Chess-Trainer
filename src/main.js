@@ -508,6 +508,13 @@ addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight' && pz.cur.children[0]) { e.preventDefault(); goTo(pz.cur.children[0]); }
 });
 
+// Small arrows above the puzzle board: first / previous / next / last move.
+const pzNav = fn => () => { if (pz && !pz.loading) { const n = fn(pz.cur); if (n && n !== pz.cur) goTo(n); } };
+$('#pzNavFirst').addEventListener('click', pzNav(() => pz.root.children[0]));
+$('#pzNavPrev').addEventListener('click', pzNav(c => (c.parent && c.parent !== pz.root ? c.parent : null)));
+$('#pzNavNext').addEventListener('click', pzNav(c => c.children[0]));
+$('#pzNavLast').addEventListener('click', pzNav(() => mainLineEnd(pz.root)));
+
 /* ---------- Eval bar (Stockfish.js) ---------- */
 function updateEval() {
   const bar = $('#evalBar');

@@ -375,3 +375,11 @@ main{flex:1;width:100%;margin:0 auto;padding:16px}
   [data-layout="desktop"] .move-grid .grid-mic{width:68px;height:68px}
   [data-layout="desktop"] .note-col .grid-card{padding:12px 16px}
 }
+/* Arrows above the puzzle board */
+.board-nav{grid-column:1 / -1;display:flex;justify-content:center;gap:6px}
+.board-nav button{min-width:44px;height:32px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;padding:0 10px}
+.board-nav button:active{background:var(--accent);color:var(--accent-ink)}
+/* Bigger puzzle speaker on mobile */
+[data-layout="mobile"] .note-speak{min-height:52px;padding:8px 18px}
+[data-layout="mobile"] .note-speak svg{width:28px;height:28px}
+[data-layout="mobile"] #pzNotation h3{padding-right:84px;min-height:40px}
