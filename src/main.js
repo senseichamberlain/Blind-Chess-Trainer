@@ -634,12 +634,26 @@ function fillOpenings(q) {
 async function pickOpening(key, variation = 'all') {
   if (!cache.has(key)) { const r = await fetch(key === ANY ? '/data/any.json' : `/data/o/${key}.json`); cache.set(key, await r.json()); }
   current = cache.get(key);
+  if (key === ANY) loadRestOfAny(current);
   F.variation.innerHTML = '';
   F.variation.add(new Option('All variations', 'all'));
   F.variation.disabled = !!current.any;
   if (!current.any) current.variations.forEach((v, i) => F.variation.add(new Option(`${v.name} (${v.count})`, String(i))));
   F.variation.value = [...F.variation.options].some(o => o.value === String(variation)) ? String(variation) : 'all';
   renderList();
+}
+// Any Opening starts with a small batch; the rest of the library joins it in the background.
+async function loadRestOfAny(any) {
+  if (any.more) return;
+  any.more = true;
+  try {
+    const r = await fetch('/data/any-more.json');
+    if (!r.ok) throw new Error(r.status);
+    const rest = await r.json(), base = any.variations.length, have = new Set(any.puzzles.map(p => p[0]));
+    any.variations.push(...rest.variations);
+    for (const p of rest.puzzles) if (!have.has(p[0])) { p[6] += base; any.puzzles.push(p); }
+    if (current === any) renderList();
+  } catch { any.more = false; } // offline: keep the starter batch, try again next time
 }
 function readFilters() {
   let vMin = +F.visMin.value, vMax = +F.visMax.value, rMin = +F.ratMin.value, rMax = +F.ratMax.value;
@@ -651,8 +665,9 @@ function currentMatches() {
   if (!current) return [];
   const f = readFilters();
   return current.puzzles.filter(p => {
+    if (p[3] < f.rMin || p[3] > f.rMax) return false;
     const mb = movesBefore(p), sl = Math.min(4, solutionLen(p));
-    return p[3] >= f.rMin && p[3] <= f.rMax && mb >= f.vMin && (f.vMax >= 20 || mb <= f.vMax)
+    return mb >= f.vMin && (f.vMax >= 20 || mb <= f.vMax)
       && f.lens.includes(String(sl)) && (f.variation === 'all' || String(p[6]) === f.variation);
   });
 }

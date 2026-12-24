@@ -9,7 +9,7 @@ Blindfold chess training in the browser: opening puzzles from Lichess, play agai
 4. **Color drill, voice and offline (done):** Color tab (random square, White / Black, streaks and timing, keys W/B), voice input (say “knight f6”, “e4”, “castle kingside”, or “white”/“black”), voice settings (Ava in Edge, Ava from Azure through `api/tts.js`, or any browser voice; speed), service worker so the installed app opens offline
 
 ## Puzzle library
-`scripts/build-puzzles.mjs` reads the [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0), keeps puzzles tagged `opening`, and writes `public/data/index.json` plus one file per opening in `public/data/o/`; `scripts/build-any.mjs` then builds `public/data/any.json` (the 100 most-played puzzles from every opening) for the Any Opening choice. The **Import Lichess puzzles** GitHub Action runs it on the 3rd of each month, or any time from the Actions tab → *Run workflow*, and commits the result; Vercel redeploys automatically.
+`scripts/build-puzzles.mjs` reads the [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0), keeps puzzles tagged `opening`, and writes `public/data/index.json` plus one file per opening in `public/data/o/`; `scripts/build-any.mjs` then mixes every opening together for the Any Opening choice: `public/data/any.json` (a starter batch, so the app opens quickly) and `public/data/any-more.json` (all the rest, loaded in the background). The **Import Lichess puzzles** GitHub Action runs it on the 3rd of each month, or any time from the Actions tab → *Run workflow*, and commits the result; Vercel redeploys automatically.
 
 ## Development
 ```
