@@ -127,9 +127,12 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
   function strength(elo) {
     // Stockfish's own Elo limiter goes down to 1320. Below that, use Skill Level with a shallow search.
     if (elo >= 1320) return { opts: [['Skill Level', 20], ['UCI_LimitStrength', true], ['UCI_Elo', elo]], go: 'go movetime 800' };
-    const lvl = Math.max(0, Math.min(5, Math.round((elo - 600) / 144)));
-    return { opts: [['UCI_LimitStrength', false], ['Skill Level', lvl]], go: `go depth ${lvl + 1}` };
+    const lvl = Math.max(0, Math.min(4, Math.round((elo - 900) / 105)));
+    return { opts: [['UCI_LimitStrength', false], ['Skill Level', lvl]], go: `go depth ${Math.max(1, lvl)}` };
   }
+  // Even at its weakest, Stockfish plays well above a beginner. At lower levels some
+  // moves are therefore a random legal move instead: about half at 600, fading to none at 1700.
+  const randomChance = elo => Math.max(0, Math.min(0.5, ((1700 - elo) / 1100) * 0.5));
 
   function computerMove() {
     if (over || colorOf(game.fen()) === you) return;
@@ -138,7 +141,7 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
     if (!engine) engine = new Engine();
     const started = Date.now();
     const { opts, go } = strength(settings.elo); // the slider applies right away, even mid-game
-    engine.bestMove(game.fen(), opts, go, uci => {
+    const play = uci => {
       if (seq !== thinkSeq) return;
       const wait = Math.max(0, 500 - (Date.now() - started)); // never reply instantly
       setTimeout(() => {
@@ -149,7 +152,12 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
         checkOver(); save(); render({ flash: true });
         if (settings.speak) { const m = game.history({ verbose: true }).at(-1); speak(sanToWords(m.san) + (over ? '. ' + over : '')); }
       }, wait);
-    });
+    };
+    if (Math.random() < randomChance(settings.elo)) {
+      const moves = game.moves({ verbose: true });
+      const m = moves[Math.floor(Math.random() * moves.length)];
+      setTimeout(() => play(uciOf(m)), 300); // looks like thinking
+    } else engine.bestMove(game.fen(), opts, go, play);
   }
 
   function userMove(m) {
