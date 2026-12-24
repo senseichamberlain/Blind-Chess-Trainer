@@ -381,8 +381,8 @@ main{flex:1;width:100%;margin:0 auto;padding:16px}
 .board-nav .flip-btn[aria-pressed="true"]{border-color:var(--brass);color:var(--brass)}
 [data-board="play"] .board-nav{justify-content:flex-end;margin-bottom:8px}
 /* Puzzle speaker: one wide target in the middle, easy to hit with eyes closed */
-.big-speak{width:100%;min-height:150px;display:grid;place-items:center;border:3px solid var(--accent);border-radius:20px;background:var(--accent);color:var(--accent-ink);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.big-speak:active{background:var(--brass);border-color:var(--brass);color:var(--surface)}
+.big-speak{width:100%;min-height:150px;display:grid;place-items:center;border:3px solid #6e6c6a;border-radius:20px;background:#6e6c6a;color:#fff;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.big-speak:active{background:#504e4c;border-color:#504e4c}
 .speak-row{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:12px;align-items:center;margin-bottom:12px}
 .read-all{height:72px;padding:4px;display:grid;place-items:center;align-content:center;gap:4px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font-size:13px;font-weight:600;line-height:1.1;cursor:pointer;touch-action:manipulation}
 .read-all[aria-pressed="true"]{background:var(--danger);border-color:var(--danger);color:#fff}
