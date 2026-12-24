@@ -1,6 +1,6 @@
 import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
-import { sanToWords, speak, canSpeak, getVoiceSettings, setVoiceSettings, browserVoices, onVoicesChanged, autoChoice } from './speech.js';
+import { sanToWords, speak, speakThrough, preload, canSpeak, getVoiceSettings, setVoiceSettings, browserVoices, onVoicesChanged, autoChoice } from './speech.js';
 import { parseMove, parseColor, canListen, listen, stopListening, isListening } from './voice.js';
 import { initColor } from './color.js';
 import { success, failure, sfxOn, setSfx } from './sfx.js';
@@ -46,6 +46,7 @@ $('#layoutToggle').addEventListener('click', () => setLayout(root.dataset.layout
 const tabs = ['puzzles', 'play', 'color'];
 let activeTab = 'puzzles';
 function showTab(name) {
+  if (name !== 'puzzles') stopReadAll();
   activeTab = name;
   tabs.forEach(t => {
     $('#tab-' + t).setAttribute('aria-selected', String(t === name));
@@ -165,6 +166,7 @@ async function premoves(p) {
 }
 
 async function openPuzzle(p) {
+  stopReadAll();
   const myId = ++openSeq;
   selectedId = p[0];
   const sol = p[2].split(' ');
@@ -205,6 +207,7 @@ $('#pzFlip').addEventListener('click', () => setPuzzleSide(boardState.puzzles.or
 
 function goTo(node, { flash = false } = {}) {
   if (!pz) return;
+  if (readAll && !readAll.stepping) stopReadAll();
   pz.cur = node;
   const g = new Chess(node.fen);
   setBoard('puzzles', {
@@ -482,17 +485,60 @@ function nextPuzzle() {
 $('#pzNextPuzzle').addEventListener('click', nextPuzzle);
 $('#pzSkip').addEventListener('click', nextPuzzle);
 
+// What to say for a move; reaching the puzzle position also tells the solver whose move it is.
+function moveWords(n) {
+  const atPuzzle = n === pz.live && !pz.solved && !pz.revealed;
+  return sanToWords(n.san) + (atPuzzle ? `. Find the best move for ${pz.solverColor === 'white' ? 'White' : 'Black'}.` : '');
+}
+
 // Speaker: reads the highlighted move aloud ("Knight to F six"), then steps to the next move.
 $('#pzSpeak').addEventListener('click', () => {
   if (!pz || pz.loading) return;
   if (!canSpeak()) { setStatus('This browser cannot read moves aloud.', 'bad'); return; }
+  stopReadAll();
   const target = pz.cur.san ? pz.cur : pz.cur.children[0];
   if (!target) return;
-  // Reaching the puzzle position: tell the solver whose move it is.
-  const atPuzzle = target === pz.live && !pz.solved && !pz.revealed;
-  speak(sanToWords(target.san) + (atPuzzle ? `. Find the best move for ${pz.solverColor === 'white' ? 'White' : 'Black'}.` : ''));
+  speak(moveWords(target));
   const next = target.children[0] || target;
   if (next !== pz.cur) goTo(next);
+});
+
+// Read all: every move from the start, with a 2 second pause between. Tap again to stop;
+// any other move, puzzle or tab change stops it too.
+const READ_PAUSE = 2000;
+let readAll = null; // the current run
+function stopReadAll() {
+  if (!readAll) return;
+  readAll.lock?.release().catch(() => {});
+  readAll = null;
+  speak('');
+  syncReadAll();
+}
+function syncReadAll() {
+  const b = $('#pzReadAll');
+  b.setAttribute('aria-pressed', String(!!readAll));
+  b.querySelector('.lbl').textContent = readAll ? 'Stop' : 'Read all';
+}
+$('#pzReadAll').addEventListener('click', async () => {
+  if (readAll) { stopReadAll(); return; }
+  if (!pz || pz.loading) return;
+  if (!canSpeak()) { setStatus('This browser cannot read moves aloud.', 'bad'); return; }
+  if (!volumeOn()) { setStatus('Volume is off in Settings.', 'bad'); return; }
+  const line = [];
+  for (let n = pz.live; n.parent; n = n.parent) line.unshift(n);
+  const run = readAll = { lock: null };
+  syncReadAll();
+  // Keep the phone's screen on while reading, or the reading would stop with it.
+  navigator.wakeLock?.request('screen').then(l => { if (readAll === run) run.lock = l; else l.release(); }).catch(() => {});
+  for (let i = 0; i < line.length; i++) {
+    run.stepping = true; goTo(line[i]); run.stepping = false;
+    if (line[i + 1]) preload(moveWords(line[i + 1]));
+    await speakThrough(moveWords(line[i]));
+    if (readAll !== run) return;
+    if (line[i + 1]) await new Promise(r => setTimeout(r, READ_PAUSE));
+    if (readAll !== run) return;
+  }
+  stopReadAll();
 });
 
 // Hint: names the piece to move and selects it in the grid.
@@ -687,7 +733,7 @@ function onHeard(alts) {
   for (const c of ['piece', 'file', 'rank']) if (parsed[c]) pick[c] = parsed[c];
   syncGrid(); tryGridMove();
 }
-if (canListen()) micBtns.forEach(b => b.addEventListener('click', () => (isListening() ? stopListening() : listen(onHeard, syncMic))));
+if (canListen()) micBtns.forEach(b => b.addEventListener('click', () => (stopReadAll(), isListening() ? stopListening() : listen(onHeard, syncMic))));
 
 /* ======================================================================
    Settings (cog, top right): volume, microphone, voice, hotkeys, reset
@@ -734,7 +780,7 @@ function saveVoice() {
   $('#voiceRateVal').textContent = s.rate.toFixed(1) + '×';
 }
 $('#settingsBtn').addEventListener('click', () => { capturing = null; resetArmed = false; $('#resetData').textContent = 'Reset'; fillSettings(); dlg.showModal(); });
-$('#setVolume').addEventListener('change', e => { store.set('volume', e.target.checked); if (!e.target.checked) speak(''); fillSettings(); });
+$('#setVolume').addEventListener('change', e => { store.set('volume', e.target.checked); if (!e.target.checked) { stopReadAll(); speak(''); } fillSettings(); });
 $('#setMic').addEventListener('change', e => { store.set('mic', e.target.checked); applyMic(); fillSettings(); });
 $('#voiceMode').addEventListener('change', saveVoice);
 $('#voiceRate').addEventListener('input', saveVoice);

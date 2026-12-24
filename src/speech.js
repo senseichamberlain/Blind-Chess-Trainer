@@ -63,30 +63,36 @@ function speakBrowser(text, s) {
 }
 
 /* ---------- Azure Ava (through /api/tts on this site) ---------- */
-let audio = null, azureDown = false;
+// One audio element, reused: phones only let an element that started from a tap keep playing on its own.
+let audio = null, azureDown = false, speakSeq = 0;
 const clips = new Map();
-async function speakAzure(text, s) {
+async function getClip(text) {
+  if (clips.has(text)) return clips.get(text);
+  const r = await fetch(`/api/tts?v=2&text=${encodeURIComponent(text)}`);
+  if (!r.ok) { if (r.status === 503 || r.status === 404) azureDown = true; return null; }
+  const url = URL.createObjectURL(await r.blob());
+  clips.set(text, url);
+  return url;
+}
+async function speakAzure(text, s, seq) {
   if (azureDown) return false;
   try {
-    let url = clips.get(text);
-    if (!url) {
-      const r = await fetch(`/api/tts?v=2&text=${encodeURIComponent(text)}`);
-      if (!r.ok) { if (r.status === 503 || r.status === 404) azureDown = true; return false; }
-      url = URL.createObjectURL(await r.blob());
-      clips.set(text, url);
-    }
+    const url = await getClip(text);
+    if (seq !== speakSeq) return true; // something newer was asked for (or it was stopped) while loading
+    if (!url) return false;
     stop();
-    audio = new Audio(url);
+    audio = audio || new Audio();
+    audio.src = url;
     audio.playbackRate = s.rate;
     await audio.play();
     return true;
-  } catch { return false; }
+  } catch { return seq !== speakSeq; }
 }
 
 export const canSpeak = () => hasSynth || typeof Audio !== 'undefined';
 export function stop() {
   try { if (hasSynth) speechSynthesis.cancel(); } catch {}
-  if (audio) { audio.pause(); audio = null; }
+  if (audio) audio.pause();
 }
 
 /** Which voice "auto" will use right now: 'edge' | 'azure' | 'browser'. */
@@ -98,9 +104,22 @@ export function autoChoice() { return !azureDown ? 'azure' : edgeAva() ? 'edge' 
 const forBrowser = t => t.replace(/\bA(?= (one|two|three|four|five|six|seven|eight)\b)/g, 'Ay');
 
 export async function speak(text) {
+  const seq = ++speakSeq;
   if (!text || localStorage.getItem('bct.volume') === 'false') { stop(); return; }
   const s = getVoiceSettings();
   const mode = s.mode === 'auto' ? autoChoice() : s.mode;
-  if (mode === 'azure' && await speakAzure(text, s)) return;
+  if (mode === 'azure' && await speakAzure(text, s, seq)) return;
   speakBrowser(forBrowser(text), mode === 'edge' || (mode === 'azure' && edgeAva()) ? { ...s, browserVoice: edgeAva()?.name || '' } : s);
+}
+
+/** Like speak(), but resolves once the text has been read to the end. */
+export async function speakThrough(text) {
+  await speak(text);
+  const busy = () => (audio && !audio.paused && !audio.ended) || (hasSynth && (speechSynthesis.speaking || speechSynthesis.pending));
+  for (let t = 0; t < 100 && busy(); t++) await new Promise(r => setTimeout(r, 100)); // 10 s at most
+}
+/** Load a clip ahead of time so it starts without a delay. */
+export function preload(text) {
+  const mode = getVoiceSettings().mode;
+  if (!azureDown && (mode === 'auto' || mode === 'azure')) getClip(text).catch(() => {});
 }
