@@ -388,3 +388,18 @@ main{flex:1;width:100%;margin:0 auto;padding:16px}
 .read-all[aria-pressed="true"]{background:#cc5500;border-color:#cc5500;color:#fff}
 .read-all .ic-stop,.read-all[aria-pressed="true"] .ic-play{display:none}
 .read-all[aria-pressed="true"] .ic-stop{display:block}
+/* Desktop puzzles: notation and input side by side (board first when shown), puzzle settings and list underneath */
+[data-layout="desktop"] #panel-puzzles{grid-template-columns:repeat(2,minmax(0,1fr))}
+[data-layout="desktop"] #panel-puzzles>*{grid-column:auto}
+[data-layout="desktop"] #panel-puzzles>.top-switch,[data-layout="desktop"] #panel-puzzles>.stage,[data-layout="desktop"] #noData{grid-column:1 / -1;grid-row:auto}
+[data-layout="desktop"] #pzStage:not(.with-board) .note-col{max-width:none;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:16px;align-items:start}
+[data-layout="desktop"] #pzStage .note-box{order:1}
+[data-layout="desktop"] #pzStage .input-col{order:2}
+[data-layout="desktop"] #pzStage:not(.with-board) .mv-grid{max-width:none}
+@media (min-width:1100px){
+  [data-layout="desktop"] #pzStage.with-board{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 290px}
+  [data-layout="desktop"] #pzStage.with-board .board-wrap{align-self:start}
+  [data-layout="desktop"] #pzStage.with-board .note-box{grid-column:2;grid-row:1;align-self:start}
+  [data-layout="desktop"] #pzStage.with-board .input-col{grid-column:3;align-self:start}
+}
+[data-layout="desktop"] #results .list{max-height:560px}
