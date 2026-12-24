@@ -618,7 +618,7 @@ async function loadIndex() {
   $('#filters').hidden = false;
   $('#results').hidden = false;
   fillOpenings('');
-  const start = saved.opening === ANY ? { key: ANY } : index.openings.find(o => o.key === saved.opening) || index.openings[0];
+  const start = index.openings.find(o => o.key === saved.opening) || { key: ANY }; // default: Any Opening
   F.opening.value = start.key;
   for (const k of ['visMin', 'visMax', 'ratMin', 'ratMax']) if (saved[k]) F[k].value = saved[k];
   if (saved.lens) $$('#lenChips input').forEach(c => { c.checked = saved.lens.includes(c.value); });

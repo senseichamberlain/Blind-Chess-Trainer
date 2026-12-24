@@ -94,7 +94,7 @@
         <legend>Moves to visualize <span class="val" id="visVal"></span></legend>
         <div class="range2">
           <input type="range" id="visMin" min="1" max="20" value="1" aria-label="Fewest moves before the puzzle">
-          <input type="range" id="visMax" min="1" max="20" value="20" aria-label="Most moves before the puzzle">
+          <input type="range" id="visMax" min="1" max="20" value="6" aria-label="Most moves before the puzzle">
         </div>
       </fieldset>
       <fieldset class="field">
@@ -102,8 +102,8 @@
         <div class="chips" id="lenChips">
           <label><input type="checkbox" value="1" checked><span>1 move</span></label>
           <label><input type="checkbox" value="2" checked><span>2</span></label>
-          <label><input type="checkbox" value="3" checked><span>3</span></label>
-          <label><input type="checkbox" value="4" checked><span>4+</span></label>
+          <label><input type="checkbox" value="3"><span>3</span></label>
+          <label><input type="checkbox" value="4"><span>4+</span></label>
         </div>
       </fieldset>
       <fieldset class="field">
@@ -117,8 +117,8 @@
           <button type="button" data-preset="400-3200">Any</button>
         </div>
         <div class="range2">
-          <input type="range" id="ratMin" min="400" max="3200" step="50" value="400" aria-label="Lowest rating">
-          <input type="range" id="ratMax" min="400" max="3200" step="50" value="3200" aria-label="Highest rating">
+          <input type="range" id="ratMin" min="400" max="3200" step="50" value="1200" aria-label="Lowest rating">
+          <input type="range" id="ratMax" min="400" max="3200" step="50" value="1600" aria-label="Highest rating">
         </div>
       </fieldset>
     </form>
