@@ -385,6 +385,6 @@ main{flex:1;width:100%;margin:0 auto;padding:16px}
 .big-speak:active{background:#504e4c;border-color:#504e4c}
 .speak-row{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:12px;align-items:center;margin-bottom:12px}
 .read-all{height:72px;padding:4px;display:grid;place-items:center;align-content:center;gap:4px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font-size:13px;font-weight:600;line-height:1.1;cursor:pointer;touch-action:manipulation}
-.read-all[aria-pressed="true"]{background:var(--danger);border-color:var(--danger);color:#fff}
+.read-all[aria-pressed="true"]{background:#cc5500;border-color:#cc5500;color:#fff}
 .read-all .ic-stop,.read-all[aria-pressed="true"] .ic-play{display:none}
 .read-all[aria-pressed="true"] .ic-stop{display:block}
