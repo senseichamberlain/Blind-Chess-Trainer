@@ -631,8 +631,26 @@ function fillOpenings(q) {
   for (const o of index.openings) if (!term || o.name.toLowerCase().includes(term)) F.opening.add(new Option(`${o.name} (${o.count})`, o.key));
   if ([...F.opening.options].some(o => o.value === keep)) F.opening.value = keep;
 }
+// Puzzle order is shuffled once, the first time the app is used (and again after a reset),
+// then stays the same on this device: each puzzle's place comes from its id and a saved random seed.
+let seed = store.get('seed', null);
+if (seed === null) { seed = Math.floor(Math.random() * 2 ** 32); store.set('seed', seed); }
+function shuffle(puzzles) {
+  const place = id => {
+    let h = seed ^ 2166136261;
+    for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+    h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return (h ^ (h >>> 16)) >>> 0;
+  };
+  const places = new Map(puzzles.map(p => [p, place(p[0])]));
+  puzzles.sort((a, b) => places.get(a) - places.get(b));
+}
 async function pickOpening(key, variation = 'all') {
-  if (!cache.has(key)) { const r = await fetch(key === ANY ? '/data/any.json' : `/data/o/${key}.json`); cache.set(key, await r.json()); }
+  if (!cache.has(key)) {
+    const r = await fetch(key === ANY ? '/data/any.json' : `/data/o/${key}.json`), data = await r.json();
+    shuffle(data.puzzles);
+    cache.set(key, data);
+  }
   current = cache.get(key);
   if (key === ANY) loadRestOfAny(current);
   F.variation.innerHTML = '';
@@ -652,6 +670,10 @@ async function loadRestOfAny(any) {
     const rest = await r.json(), base = any.variations.length, have = new Set(any.puzzles.map(p => p[0]));
     any.variations.push(...rest.variations);
     for (const p of rest.puzzles) if (!have.has(p[0])) { p[6] += base; any.puzzles.push(p); }
+    // Mix the new ones in, keeping the open puzzle at the top of the list.
+    shuffle(any.puzzles);
+    const at = any.puzzles.findIndex(p => p[0] === selectedId);
+    if (at > 0) any.puzzles.unshift(...any.puzzles.splice(at, 1));
     if (current === any) renderList();
   } catch { any.more = false; } // offline: keep the starter batch, try again next time
 }
