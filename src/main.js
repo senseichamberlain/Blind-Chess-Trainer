@@ -808,6 +808,7 @@ $('#resetData').addEventListener('click', e => {
   if (!resetArmed) { resetArmed = true; e.target.textContent = 'Tap again to confirm'; return; }
   // Everything the app has saved: progress, games, stats, filters, layout and all settings.
   stopReadAll();
+  store.set = () => {}; // nothing still running (a computer move, a loading puzzle) may save again before the reload
   $('#filters').reset(); // some browsers put form values back after a reload
   try { Object.keys(localStorage).filter(k => k.startsWith('bct.')).forEach(k => localStorage.removeItem(k)); } catch {}
   location.reload();
