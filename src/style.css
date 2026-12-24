@@ -337,8 +337,6 @@ main{flex:1;width:100%;margin:0 auto;padding:16px}
 .stage.with-board .note-col .grid-card{padding:12px}
 .stage.with-board .note-col .move-grid{gap:6px}
 .note-box{position:relative}
-.note-speak{position:absolute;top:10px;right:10px;z-index:2;min-height:40px;padding:6px 12px}
-#pzNotation h3{padding-right:64px;min-height:24px}
 [data-layout="desktop"] #pzStage.with-board{grid-template-columns:minmax(0,1fr) 270px}
 .move-grid .grid-mic{width:86px;height:86px;aspect-ratio:1;justify-self:center;flex-direction:column;justify-content:center;gap:4px;padding:0;border-radius:10px;font-size:14px}
 .move-grid .grid-mic svg{width:24px;height:24px}
@@ -379,7 +377,11 @@ main{flex:1;width:100%;margin:0 auto;padding:16px}
 .board-nav{grid-column:1 / -1;display:flex;justify-content:center;gap:6px}
 .board-nav button{min-width:44px;height:32px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;padding:0 10px}
 .board-nav button:active{background:var(--accent);color:var(--accent-ink)}
-/* Bigger puzzle speaker on mobile */
-[data-layout="mobile"] .note-speak{min-height:52px;padding:8px 18px}
-[data-layout="mobile"] .note-speak svg{width:28px;height:28px}
-[data-layout="mobile"] #pzNotation h3{padding-right:84px;min-height:40px}
+.board-nav .flip-btn{min-width:36px;padding:0 6px;display:inline-grid;place-items:center;margin-left:10px}
+.board-nav .flip-btn[aria-pressed="true"]{border-color:var(--brass);color:var(--brass)}
+[data-board="play"] .board-nav{justify-content:flex-end;margin-bottom:8px}
+/* Puzzle speaker: one wide target in the middle, easy to hit with eyes closed */
+.big-speak{width:100%;min-height:150px;display:grid;place-items:center;border:3px solid var(--accent);border-radius:20px;background:var(--accent);color:var(--accent-ink);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.big-speak:active{background:var(--brass);border-color:var(--brass);color:var(--surface)}
+[data-layout="desktop"] .stage.with-board .big-speak{grid-column:1 / -1;grid-row:2}
+[data-layout="desktop"] .stage.with-board .note-box{grid-row:3}

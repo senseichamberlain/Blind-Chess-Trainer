@@ -189,11 +189,19 @@ async function openPuzzle(p) {
     pz.fallback = true;
   }
   Object.assign(pz, { root: rootNode, live, cur: live, loading: false, solverColor: colorOf(live.fen) });
-  setBoard('puzzles', { orientation: pz.solverColor });
+  setPuzzleSide('white'); // always White's view, even when Black is to move
   goTo(live, { flash: true });
   setStatus('');
   updateNextBtn();
 }
+
+// Which side is at the bottom of the puzzle board. The flip lasts until the next puzzle.
+function setPuzzleSide(side) {
+  setBoard('puzzles', { orientation: side });
+  $('#pzFlip').setAttribute('aria-pressed', String(side === 'black'));
+  $('#evalBar').classList.toggle('flip', side === 'black');
+}
+$('#pzFlip').addEventListener('click', () => setPuzzleSide(boardState.puzzles.orientation === 'black' ? 'white' : 'black'));
 
 function goTo(node, { flash = false } = {}) {
   if (!pz) return;
@@ -520,7 +528,6 @@ function updateEval() {
   const bar = $('#evalBar');
   const fill = bar.querySelector('.fill'), lbl = bar.querySelector('.lbl');
   if (!(activeTab === 'puzzles' && shown.puzzles && pz && !pz.loading)) { engine?.stop(); return; }
-  bar.classList.toggle('flip', pz.solverColor === 'black');
   // Like Lichess, the evaluation stays hidden until the puzzle is solved or its solution shown.
   if (!pz.solved && !pz.revealed) {
     bar.classList.add('locked'); lbl.textContent = '';

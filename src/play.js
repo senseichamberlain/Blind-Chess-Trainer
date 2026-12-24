@@ -15,6 +15,7 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
   let game = new Chess();        // the real game
   let view = 0;                  // ply being viewed (0 = start); game.history().length = latest
   let you = 'white';
+  let side = 'white';            // side at the bottom of the board: White unless flipped
   let thinking = false, thinkSeq = 0;
   let over = '';
   const pick = { piece: null, file: null, rank: null };
@@ -59,7 +60,7 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
     const last = hist[view - 1];
     const canMove = latest() && !over && !thinking && colorOf(fen) === you;
     setBoard('play', {
-      fen, orientation: you, turnColor: colorOf(fen), check: g.inCheck(),
+      fen, orientation: side, turnColor: colorOf(fen), check: g.inCheck(),
       lastMove: last ? [last.from, last.to] : undefined,
       movable: { color: canMove ? you : undefined, dests: canMove ? legalDests(fen) : new Map() },
     });
@@ -173,7 +174,7 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
     thinkSeq++; thinking = false;
     saveSettings();
     you = settings.side === 'random' ? (Math.random() < 0.5 ? 'white' : 'black') : settings.side;
-    game = new Chess(); game.__elo = settings.elo; over = ''; view = 0;
+    game = new Chess(); game.__elo = settings.elo; over = ''; view = 0; setSide('white');
     clearPick(); save(); render();
     computerMove();
   }
@@ -264,6 +265,8 @@ export function initPlay({ $, $$, store, setBoard, isActive, legalDests }) {
   buildGrid();
   $('#plClear').addEventListener('click', clearPick);
   $('#plNew').addEventListener('click', newGame);
+  function setSide(s) { side = s; $('#plFlip').setAttribute('aria-pressed', String(s === 'black')); }
+  $('#plFlip').addEventListener('click', () => { setSide(side === 'white' ? 'black' : 'white'); setBoard('play', { orientation: side }); });
   $('#plTakeback').addEventListener('click', takeBack);
   $('#plPrev').addEventListener('click', () => { if (view > 0) { view--; render(); } });
   $('#plNext').addEventListener('click', () => { if (!latest()) { view++; render(); } });
