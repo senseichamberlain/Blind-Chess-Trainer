@@ -802,11 +802,14 @@ dlg.addEventListener('keydown', e => {
   capturing = null; fillSettings();
 });
 
-// Reset data: two taps, so it can't happen by accident.
+// Reset: puts the whole app back to defaults. Two taps, so it can't happen by accident.
 let resetArmed = false;
 $('#resetData').addEventListener('click', e => {
   if (!resetArmed) { resetArmed = true; e.target.textContent = 'Tap again to confirm'; return; }
-  for (const k of ['done', 'game', 'colorStats', 'colorSpeak']) try { localStorage.removeItem('bct.' + k); } catch {}
+  // Everything the app has saved: progress, games, stats, filters, layout and all settings.
+  stopReadAll();
+  $('#filters').reset(); // some browsers put form values back after a reload
+  try { Object.keys(localStorage).filter(k => k.startsWith('bct.')).forEach(k => localStorage.removeItem(k)); } catch {}
   location.reload();
 });
 
